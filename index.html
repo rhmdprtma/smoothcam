@@ -1,180 +1,1276 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>camreaction - by Tama-ID</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;800&display=swap" rel="stylesheet">
-<style>
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:Inter,sans-serif;color:#fff}
-#wrap{position:fixed;inset:0;overflow:hidden;background:#000}
-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:center;will-change:transform,filter;transition:filter .6s ease}
-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
-#wash{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:6}
-#cloud{position:absolute;top:-10px;left:-10%;width:120%;height:170px;pointer-events:none;opacity:0;z-index:6;filter:blur(14px);background:radial-gradient(ellipse at 20% 40%,#fff 0%,rgba(255,255,255,.9) 30%,transparent 70%),radial-gradient(ellipse at 60% 50%,#fff 0%,rgba(255,255,255,.9) 35%,transparent 70%),radial-gradient(ellipse at 85% 30%,#fff 0%,rgba(255,255,255,.9) 30%,transparent 70%)}
-/* ATAS - persis video dia */
-#top{position:absolute;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:12px 18px;padding-top:calc(12px + env(safe-area-inset-top))}
-.topbtn{width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.35);backdrop-filter:blur(12px);border:0;color:#fff;font-size:16px;display:flex;align-items:center;justify-content:center}
-.topbtn.on{color:#FFD60A}
-#topMid{background:rgba(0,0,0,.35);backdrop-filter:blur(12px);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.05em}
-#topMid b{color:#FFD60A}
-/* ZOOM - smooth */
-#zoom{position:absolute;bottom:182px;left:50%;transform:translateX(-50%);z-index:20;display:flex;gap:4px;background:rgba(0,0,0,.45);backdrop-filter:blur(14px);padding:4px;border-radius:999px}
-#zoom button{border:0;background:transparent;color:rgba(255,255,255,.7);padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;transition:.25s}
-#zoom button.on{background:#FFD60A;color:#000;transform:scale(1.05)}
-/* FILTER - kayak video dia */
-#styles{position:absolute;bottom:146px;left:0;right:0;z-index:20;display:flex;gap:8px;overflow-x:auto;padding:0 14px;scrollbar-width:none}
-#styles::-webkit-scrollbar{display:none}
-.style{flex:0 0 auto;border:0;background:rgba(255,255,255,.18);backdrop-filter:blur(12px);color:#fff;padding:7px 13px;border-radius:999px;font-size:12px;font-weight:600;transition:.3s}
-.style.on{background:#FFD60A;color:#000;transform:scale(1.06)}
-/* BAWAH */
-#bottom{position:absolute;bottom:0;left:0;right:0;z-index:20;padding:10px 14px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.72))}
-#modes{display:flex;justify-content:center;gap:22px;font-size:13px;font-weight:700;letter-spacing:.08em;margin-bottom:14px}
-#modes span{color:rgba(255,255,255,.55);padding:4px 2px}
-#modes span.on{color:#FFD60A}
-#controls{display:flex;align-items:center;justify-content:space-between}
-#thumb{width:44px;height:44px;border-radius:10px;background:#222;border:2px solid #fff;overflow:hidden}
-#thumb img{width:100%;height:100%;object-fit:cover}
-#shutter{width:74px;height:74px;border-radius:50%;background:#fff;border:5px solid rgba(255,255,255,.35);transition:transform .12s}
-#shutter:active{transform:scale(.88)}
-#shutter.rec{background:#FF3B30}
-#flip{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.22);backdrop-filter:blur(12px);border:0;color:#fff;font-size:20px}
-#more{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.22);backdrop-filter:blur(12px);border:0;color:#fff;font-size:20px}
-/* PANEL TOOLS - kaca kayak video dia */
-#panel{position:absolute;left:14px;right:14px;bottom:132px;z-index:30;background:rgba(28,28,30,.72);backdrop-filter:blur(22px) saturate(1.4);border:1px solid rgba(255,255,255,.18);border-radius:26px;padding:16px;display:none;box-shadow:0 20px 50px rgba(0,0,0,.5)}
-#panel.show{display:block;animation:pop .28s cubic-bezier(.2,1.4,.4,1)}
-@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
-#panelGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.pitem{border:0;background:rgba(255,255,255,.1);color:#fff;border-radius:18px;padding:12px 4px;font-size:11px;font-weight:600}
-.pitem small{display:block;font-size:18px;margin-bottom:4px}
-.pitem.on{background:#FFD60A;color:#000}
-#panelFoot{display:flex;justify-content:space-between;margin-top:12px;font-size:11px;font-weight:700;letter-spacing:.1em;opacity:.8}
-#panelFoot span.on{color:#FFD60A}
-/* CINEMATIC */
-#cinema{position:absolute;left:14px;right:14px;bottom:132px;z-index:30;background:rgba(28,28,30,.78);backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,.18);border-radius:22px;padding:14px;display:none}
-#cinema.show{display:block}
-#cinema label{font-size:11px;font-weight:700;letter-spacing:.08em;display:flex;justify-content:space-between;margin:8px 0 6px}
-#cinema input{width:100%;accent-color:#FFD60A}
-#start{position:fixed;inset:0;z-index:50;background:#000;color:#fff;border:0;width:100%;height:100%;font-size:18px;font-weight:700}
-#start small{display:block;font-weight:400;font-size:12px;opacity:.6;margin-top:8px}
-#toast{position:fixed;bottom:150px;left:50%;transform:translateX(-50%);z-index:40;background:rgba(0,0,0,.7);backdrop-filter:blur(10px);padding:8px 14px;border-radius:999px;font-size:12px;display:none}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>SmoothCam - by Tama-ID</title>
+
+    <!-- ============================================================
+         ICON APK - INI NGAMBIL DARI FILE icon.jpg YANG DI UPLOAD
+         DI GITHUB. JANGAN DIUBAH NAMANYA, HARUS PERSIS icon.jpg
+         ============================================================ -->
+    <link rel="icon" type="image/jpeg" href="icon.jpg">
+    <link rel="apple-touch-icon" href="icon.jpg">
+    <link rel="shortcut icon" href="icon.jpg">
+
+    <!-- Biar kalau di Add to Home Screen, tampilannya kayak APK -->
+    <meta name="theme-color" content="#08000f">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="TAMA Cam">
+
+    <!-- Manifest PWA - biar bisa di-install -->
+    <link rel="manifest" href='data:application/manifest+json,[STRIPPED] Cam","short_name":"TAMA","description":"TAMA Cam by Tama-ID - Kamera Smooth Ungu Kehitaman + Biru","start_url":".","scope":".","display":"standalone","orientation":"portrait","background_color":"#08000f","theme_color":"#08000f","icons":[{"src":"icon.jpg","sizes":"512x512","type":"image/jpeg","purpose":"any maskable"}]}'>
+
+    <!-- Font Inter biar kayak iPhone -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* ============================================================
+           RESET DASAR
+           ============================================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            background-color: #08000f;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+            color: #ffffff;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* ============================================================
+           WRAPPER UTAMA - SEMUA KAMERA DI DALAM SINI
+           ============================================================ */
+        #wrap {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            background-color: #000000;
+        }
+
+        /* Video kamera asli */
+        #cam {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            will-change: transform, filter;
+            transition: filter 0.6s ease;
+        }
+
+        /* Canvas buat efek reaksi (hati, hujan, laser, dll) */
+        #fx {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* Lapisan warna buat efek laser */
+        #wash {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0;
+            z-index: 6;
+        }
+
+        /* Awan buat efek hujan */
+        #cloud {
+            position: absolute;
+            top: -10px;
+            left: -10%;
+            width: 120%;
+            height: 170px;
+            pointer-events: none;
+            opacity: 0;
+            z-index: 6;
+            filter: blur(14px);
+            background:
+                radial-gradient(ellipse at 20% 40%, #ffffff 0%, rgba(255,255,255,0.9) 30%, transparent 70%),
+                radial-gradient(ellipse at 60% 50%, #ffffff 0%, rgba(255,255,255,0.9) 35%, transparent 70%),
+                radial-gradient(ellipse at 85% 30%, #ffffff 0%, rgba(255,255,255,0.9) 30%, transparent 70%);
+            transition: opacity 0.4s ease;
+        }
+
+        /* ============================================================
+           LOGO TAMA DI ATAS TENGAH - PAKE icon.jpg
+           ============================================================ */
+        #logo {
+            position: absolute;
+            top: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 25;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            background: rgba(8, 0, 15, 0.55);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            padding: 5px 14px 5px 5px;
+            border-radius: 999px;
+            border: 1px solid rgba(168, 85, 247, 0.35);
+        }
+
+        #logo img {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            object-fit: cover;
+            box-shadow: 0 0 12px rgba(99, 102, 241, 0.8);
+        }
+
+        #logo b {
+            font-size: 12px;
+            letter-spacing: 0.18em;
+            background: linear-gradient(90deg, #a855f7, #6366f1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ============================================================
+           BAR ATAS - FLASH, LIVE, ASPECT
+           ============================================================ */
+        #top {
+            position: absolute;
+            top: 56px;
+            left: 0;
+            right: 0;
+            z-index: 20;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 18px;
+        }
+
+        .topbtn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 0;
+            color: #ffffff;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .topbtn.on {
+            color: #FFD60A;
+        }
+
+        #topMid {
+            background: rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+        }
+
+        #topMid b {
+            color: #FFD60A;
+        }
+
+        /* ============================================================
+           ZOOM - 0,6x SAMPE 5x - SMOOTH PAKE LERP
+           ============================================================ */
+        #zoom {
+            position: absolute;
+            bottom: 182px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 20;
+            display: flex;
+            gap: 4px;
+            background: rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            padding: 4px;
+            border-radius: 999px;
+        }
+
+        #zoom button {
+            border: 0;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.7);
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        #zoom button.on {
+            background: #a855f7;
+            color: #ffffff;
+            transform: scale(1.05);
+        }
+
+        /* ============================================================
+           FILTER / PHOTOGRAPHIC STYLES - PERSIS VIDEO DIA
+           Standar, Vivid, Hangat, Dramatis, Dramatis Dingin, Dramatis Hangat
+           ============================================================ */
+        #styles {
+            position: absolute;
+            bottom: 146px;
+            left: 0;
+            right: 0;
+            z-index: 20;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 0 14px;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        #styles::-webkit-scrollbar {
+            display: none;
+        }
+
+        .style {
+            flex: 0 0 auto;
+            border: 0;
+            background: rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: #ffffff;
+            padding: 7px 13px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .style.on {
+            background: #a855f7;
+            color: #ffffff;
+            transform: scale(1.06);
+        }
+
+        /* ============================================================
+           BAGIAN BAWAH - MODE + SHUTTER + THUMBNAIL
+           ============================================================ */
+        #bottom {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 20;
+            padding: 10px 14px calc(16px + env(safe-area-inset-bottom));
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.72));
+        }
+
+        #modes {
+            display: flex;
+            justify-content: center;
+            gap: 22px;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            margin-bottom: 14px;
+        }
+
+        #modes span {
+            color: rgba(255, 255, 255, 0.55);
+            padding: 4px 2px;
+            cursor: pointer;
+        }
+
+        #modes span.on {
+            color: #a855f7;
+        }
+
+        #controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        #thumb {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: #111111;
+            border: 2px solid #ffffff;
+            overflow: hidden;
+        }
+
+        #thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        #shutter {
+            width: 74px;
+            height: 74px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 5px solid rgba(168, 85, 247, 0.5);
+            cursor: pointer;
+            transition: transform 0.12s ease;
+        }
+
+        #shutter:active {
+            transform: scale(0.88);
+        }
+
+        #shutter.rec {
+            background: #FF3B30;
+        }
+
+        #flip, #more {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.22);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 0;
+            color: #ffffff;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        /* ============================================================
+           PANEL TOOLS - YANG MUNCUL PAS PENCET •••
+           Persis video dia: FLASH, EIS, ASPECT, QUALITY, EXPOSURE,
+           GRID, TIMER, LEVEL, GLASS, TOOLS, CINEMATIC, ABOUT
+           ============================================================ */
+        #panel {
+            position: absolute;
+            left: 14px;
+            right: 14px;
+            bottom: 132px;
+            z-index: 30;
+            background: rgba(15, 0, 28, 0.72);
+            backdrop-filter: blur(22px) saturate(1.4);
+            -webkit-backdrop-filter: blur(22px) saturate(1.4);
+            border: 1px solid rgba(168, 85, 247, 0.25);
+            border-radius: 26px;
+            padding: 16px;
+            display: none;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        #panel.show {
+            display: block;
+            animation: pop 0.28s cubic-bezier(0.2, 1.4, 0.4, 1);
+        }
+
+        @keyframes pop {
+            from { opacity: 0; transform: translateY(12px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        #panelGrid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .pitem {
+            border: 0;
+            background: rgba(255, 255, 255, 0.10);
+            color: #ffffff;
+            border-radius: 18px;
+            padding: 12px 4px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .pitem small {
+            display: block;
+            font-size: 18px;
+            margin-bottom: 4px;
+        }
+
+        .pitem.on {
+            background: #a855f7;
+            color: #ffffff;
+        }
+
+        #panelFoot {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            opacity: 0.8;
+        }
+
+        #panelFoot span {
+            cursor: pointer;
+        }
+
+        #panelFoot span.on {
+            color: #a855f7;
+        }
+
+        /* ============================================================
+           PANEL CINEMATIC - EXPOSURE, DEPTH, AI SMOOTH
+           ============================================================ */
+        #cinema {
+            position: absolute;
+            left: 14px;
+            right: 14px;
+            bottom: 132px;
+            z-index: 30;
+            background: rgba(15, 0, 28, 0.78);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid rgba(168, 85, 247, 0.25);
+            border-radius: 22px;
+            padding: 14px;
+            display: none;
+        }
+
+        #cinema.show {
+            display: block;
+        }
+
+        #cinema label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0 6px;
+        }
+
+        #cinema input {
+            width: 100%;
+            accent-color: #a855f7;
+        }
+
+        /* ============================================================
+           LAYAR START - PAKE icon.jpg GEDE
+           ============================================================ */
+        #start {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: #08000f;
+            color: #ffffff;
+            border: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        #start img {
+            width: 120px;
+            height: 120px;
+            border-radius: 28px;
+            object-fit: cover;
+            box-shadow:
+                0 0 40px rgba(168, 85, 247, 0.6),
+                0 0 80px rgba(99, 102, 241, 0.4);
+        }
+
+        #start h1 {
+            font-size: 28px;
+            letter-spacing: 0.22em;
+            background: linear-gradient(90deg, #a855f7, #6366f1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        #start p {
+            font-size: 13px;
+            opacity: 0.6;
+            line-height: 1.5;
+        }
+
+        #start button {
+            background: linear-gradient(90deg, #a855f7, #6366f1);
+            color: #ffffff;
+            border: 0;
+            padding: 14px 32px;
+            border-radius: 999px;
+            font-size: 15px;
+            font-weight: 700;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+
+        /* Toast kecil buat notif */
+        #toast {
+            position: fixed;
+            bottom: 150px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 40;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            display: none;
+            white-space: nowrap;
+        }
+    </style>
 </head>
 <body>
-<div id="wrap">
-<video id="cam" autoplay muted playsinline></video>
-<div id="wash"></div><div id="cloud"></div><canvas id="fx"></canvas>
-<div id="top">
-<button class="topbtn" id="flashBtn">⚡</button>
-<div id="topMid"><span id="liveTxt">● LIVE</span> &nbsp; <b id="aspectTxt">3:4</b></div>
-<button class="topbtn" id="eisBtn">◎</button>
-</div>
-<div id="zoom">
-<button data-z="0.6">0,6x</button><button data-z="1" class="on">1x</button><button data-z="2">2x</button><button data-z="3">3x</button><button data-z="5">5x</button>
-</div>
-<div id="styles">
-<button class="style on" data-f="std">Standar</button><button class="style" data-f="vivid">Vivid</button><button class="style" data-f="warm">Hangat</button><button class="style" data-f="dram">Dramatis</button><button class="style" data-f="cool">Dramatis Dingin</button><button class="style" data-f="warm2">Dramatis Hangat</button>
-</div>
-<div id="bottom">
-<div id="modes"><span data-m="video">VIDEO</span><span data-m="photo" class="on">PHOTO</span><span data-m="portrait">PORTRAIT</span></div>
-<div id="controls">
-<div id="thumb"><img id="thumbImg" src=""></div>
-<button id="shutter"></button>
-<div style="display:flex;gap:10px"><button id="flip">⇄</button><button id="more">•••</button></div>
-</div>
-</div>
-<div id="panel">
-<div id="panelGrid">
-<button class="pitem" data-p="flash"><small>⚡</small>FLASH</button>
-<button class="pitem on" data-p="eis"><small>◎</small>EIS</button>
-<button class="pitem" data-p="aspect"><small>◧</small>ASPECT</button>
-<button class="pitem" data-p="quality"><small>4K</small>QUALITY</button>
-<button class="pitem" data-p="exp"><small>±</small>EXPOSURE</button>
-<button class="pitem" data-p="grid"><small>⊞</small>GRID</button>
-<button class="pitem" data-p="timer"><small>⏱</small>TIMER</button>
-<button class="pitem" data-p="level"><small>—</small>LEVEL</button>
-<button class="pitem on" data-p="glass"><small>◐</small>GLASS</button>
-</div>
-<div id="panelFoot"><span>TOOLS</span><span class="on" id="openCinema">CINEMATIC</span><span>ABOUT</span></div>
-</div>
-<div id="cinema">
-<label><span>EXPOSURE</span><span id="expVal">-0.0 EV</span></label>
-<input type="range" id="exp" min="-2" max="2" step="0.1" value="0">
-<label><span>DEPTH</span><span id="depthVal">f/2.8</span></label>
-<input type="range" id="depth" min="1" max="10" step="0.1" value="2.8">
-<label><span>AI SMOOTH</span><span>ON</span></label>
-<input type="range" id="smooth" min="0" max="100" value="85">
-</div>
-</div>
-<button id="start">TAP UNTUK MULAI KAMERA<small>camreaction • by Tama-ID • lebih smooth dari punya dia</small></button>
-<div id="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
-<script>
-const video=document.getElementById('cam'),canvas=document.getElementById('fx'),ctx=canvas.getContext('2d'),wash=document.getElementById('wash'),cloud=document.getElementById('cloud'),toast=document.getElementById('toast');
-let W,H,P=[],last=0,curZoom=1,targetZoom=1,curExp=0,mode='photo',flashOn=false,liveOn=true;
-function rs(){W=canvas.width=innerWidth;H=canvas.height=innerHeight}addEventListener('resize',rs);rs();
-function showToast(t){toast.textContent=t;toast.style.display='block';setTimeout(()=>toast.style.display='none',1600)}
-// FILTERS - persis video dia, transisi smooth
-const FILTERS={std:'brightness(1.12) contrast(1.05) saturate(1.12)',vivid:'brightness(1.15) contrast(1.18) saturate(1.45)',warm:'brightness(1.14) contrast(1.06) saturate(1.2) sepia(.22)',dram:'brightness(.98) contrast(1.32) saturate(1.05)',cool:'brightness(1.05) contrast(1.28) saturate(1.1) hue-rotate(185deg) sepia(.12)',warm2:'brightness(1.08) contrast(1.25) saturate(1.35) sepia(.38)'};
-function applyFilter(){video.style.filter=FILTERS[document.querySelector('.style.on').dataset.f]+` brightness(${1.12+curExp*0.12})`}
-document.querySelectorAll('.style').forEach(b=>b.onclick=()=>{document.querySelectorAll('.style').forEach(x=>x.classList.remove('on'));b.classList.add('on');applyFilter();showToast(b.textContent)});
-// ZOOM SMOOTH - lerp kayak di video dia
-document.querySelectorAll('#zoom button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#zoom button').forEach(x=>x.classList.remove('on'));b.classList.add('on');targetZoom=parseFloat(b.dataset.z)});
-function zoomLoop(){curZoom+=(targetZoom-curZoom)*0.12;video.style.transform=`scaleX(-1) scale(${curZoom})`;requestAnimationFrame(zoomLoop)}zoomLoop();
-// MODES
-document.querySelectorAll('#modes span').forEach(s=>s.onclick=()=>{document.querySelectorAll('#modes span').forEach(x=>x.classList.remove('on'));s.classList.add('on');mode=s.dataset.m;showToast(mode.toUpperCase())});
-// TOP
-document.getElementById('flashBtn').onclick=e=>{flashOn=!flashOn;e.target.classList.toggle('on',flashOn);showToast(flashOn?'FLASH ON':'FLASH AUTO')};
-document.getElementById('eisBtn').onclick=e=>{liveOn=!liveOn;document.getElementById('liveTxt').textContent=liveOn?'● LIVE':'○ LIVE OFF';showToast(liveOn?'LIVE ON':'LIVE OFF')};
-// PANEL
-const panel=document.getElementById('panel'),cinema=document.getElementById('cinema');
-document.getElementById('more').onclick=()=>{panel.classList.toggle('show');cinema.classList.remove('show')};
-document.getElementById('openCinema').onclick=()=>{panel.classList.remove('show');cinema.classList.toggle('show');showToast('CINEMATIC MODE')};
-document.querySelectorAll('.pitem').forEach(b=>b.onclick=()=>{b.classList.toggle('on');showToast(b.textContent.trim())});
-document.getElementById('exp').oninput=e=>{curExp=parseFloat(e.target.value);document.getElementById('expVal').textContent=curExp.toFixed(1)+' EV';applyFilter()};
-document.getElementById('depth').oninput=e=>{document.getElementById('depthVal').textContent='f/'+parseFloat(e.target.value).toFixed(1);video.style.filter=FILTERS[document.querySelector('.style.on').dataset.f]+` blur(${(parseFloat(e.target.value)-2.8)*0.3}px)`};
-// SHUTTER
-document.getElementById('shutter').onclick=()=>{
-let c=document.createElement('canvas');c.width=video.videoWidth||1080;c.height=video.videoHeight||1920;let x=c.getContext('2d');x.drawImage(video,0,0,c.width,c.height);document.getElementById('thumbImg').src=c.toDataURL('image/jpeg',.7);showToast(mode==='photo'?'Live Photo saved: MVIMG_'+Date.now()+'.jpg':'Foto tersimpan');if(navigator.vibrate)navigator.vibrate(10)};
-// FLIP
-document.getElementById('flip').onclick=()=>{video.style.transform=video.style.transform.includes('scaleX(1)')?'scaleX(-1)':'scaleX(1)';showToast('Ganti Kamera')};
-// REAKSI - tetep ada, tapi lebih smooth
-function spawn(t){let n=Date.now();if(n-last<1100)return;last=n;
-if(t==='rain'){cloud.style.transition='opacity .4s';cloud.style.opacity=1;setTimeout(()=>cloud.style.opacity=0,2800);for(let i=0;i<260;i++)P.push({k:'rain',x:Math.random()*W,y:-Math.random()*H,vy:18+Math.random()*10})}
-if(t==='hearts'){for(let i=0;i<18;i++)P.push({k:'heart',x:W/2+(Math.random()-.5)*200,y:H*.62,vx:(Math.random()-.5)*2,vy:-4-Math.random()*3.5,s:45+Math.random()*55,life:1})}
-if(t==='laser'){let cols=['rgba(255,0,140,.5)','rgba(255,90,0,.5)','rgba(0,255,110,.5)','rgba(0,200,255,.5)'];let idx=0;let iv=setInterval(()=>{wash.style.background=cols[idx%4];wash.style.opacity=1;idx++;if(idx>7){clearInterval(iv);wash.style.opacity=0}},320);for(let i=0;i<16;i++)P.push({k:'beam',y:H*.1+Math.random()*H*.8,col:cols[i%4],life:1})}
-if(t==='fire'){for(let b=0;b<4;b++){let cx=W*(.15+Math.random()*.7),cy=H*(.08+Math.random()*.2);for(let i=0;i<110;i++){let a=Math.PI*2*i/110;P.push({k:'fw',x:cx,y:cy,vx:Math.cos(a)*(1+Math.random()*6),vy:Math.sin(a)*(1+Math.random()*6),col:['#FFD60A','#FF9F0A','#34C759','#fff'][i%4],sz:1+Math.random()*2.5,life:1})}}}
-if(t==='confetti'){let cs=['#FF375F','#FFD60A','#5AC8FA','#BF5AF2','#34C759'];for(let i=0;i<180;i++)P.push({k:'cf',x:W/2,y:H*.35,vx:(Math.random()-.5)*10,vy:-5-Math.random()*9,w:5+Math.random()*6,h:7+Math.random()*9,col:cs[i%cs.length],rot:Math.random()*3,vr:(Math.random()-.5)*.3,life:1})}
-if(t==='angry'){for(let i=0;i<50;i++)P.push({k:'em',x:W/2+(Math.random()-.5)*220,y:H*.5,em:['😡','🤬','😤','👿','💢','🔥'][i%6],vx:(Math.random()-.5)*6,vy:-6-Math.random()*6,s:34+Math.random()*30,life:1})}
-}
-function drawHeart(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s/30,s/30);let g=ctx.createLinearGradient(0,-18,0,12);g.addColorStop(0,'#FF5A5A');g.addColorStop(1,'#D90000');ctx.fillStyle=g;ctx.shadowColor='rgba(255,0,0,.6)';ctx.shadowBlur=15;ctx.beginPath();ctx.moveTo(0,10);ctx.bezierCurveTo(-20,-6,-10,-20,0,-9);ctx.bezierCurveTo(10,-20,20,-6,0,10);ctx.fill();ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.ellipse(-7,-8,4,2.2,-.6,0,7);ctx.fill();ctx.restore()}
-function loop(){ctx.clearRect(0,0,W,H);P=P.filter(p=>p.life===undefined||p.life>0);
-for(let p of P){
-if(p.k==='rain'){p.y+=p.vy;ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-1,p.y+24);ctx.stroke();if(p.y>H)p.life=0}
-if(p.k==='heart'){p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.life-=.005;ctx.globalAlpha=Math.max(p.life,0);drawHeart(p.x,p.y,p.s);ctx.globalAlpha=1}
-if(p.k==='beam'){p.life-=.008;ctx.save();ctx.globalAlpha=Math.max(p.life,0);ctx.strokeStyle=p.col;ctx.lineWidth=6;ctx.shadowBlur=30;ctx.shadowColor=p.col;ctx.beginPath();ctx.moveTo(-20,p.y);ctx.lineTo(W+20,p.y-100);ctx.stroke();ctx.restore()}
-if(p.k==='fw'){p.x+=p.vx;p.y+=p.vy;p.vx*=.985;p.vy*=.985;p.life-=.007;ctx.save();ctx.globalAlpha=Math.max(p.life,0);ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,p.sz,0,7);ctx.fill();ctx.restore()}
-if(p.k==='cf'){p.x+=p.vx;p.y+=p.vy;p.vy+=.16;p.rot+=p.vr;p.life-=.005;ctx.save();ctx.globalAlpha=Math.max(p.life,0);ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=p.col;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore()}
-if(p.k==='em'){p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.life-=.008;ctx.save();ctx.globalAlpha=Math.max(p.life,0);ctx.font=p.s+'px sans-serif';ctx.fillText(p.em,p.x,p.y);ctx.restore()}
-}requestAnimationFrame(loop)}loop();
-function det(lm){let tu=lm[4].y<lm[3].y,td=lm[4].y>lm[3].y,iu=lm[8].y<lm[6].y,mu=lm[12].y<lm[10].y,ru=lm[16].y<lm[14].y,pu=lm[20].y<lm[18].y;
-if(mu&&!iu&&!ru&&!pu)return'angry';if(tu&&!iu&&!mu&&!ru&&!pu)return'thumbUp';if(td&&!iu&&!mu&&!ru&&!pu)return'thumbDown';if(iu&&mu&&!ru&&!pu)return'peace';if(iu&&pu&&!mu&&!ru)return'rock';if(tu&&iu&&!mu&&!ru&&!pu)return'heart';return null}
-document.getElementById('start').onclick=async(e)=>{
-e.target.remove();
-try{
-let s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:60}},audio:false});video.srcObject=s;
-let hands=new Hands({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/hands/${f}`});
-hands.setOptions({maxNumHands:2,minDetectionConfidence:.6,minTrackingConfidence:.5});
-hands.onResults(r=>{if(!r.multiHandLandmarks)return;let g=r.multiHandLandmarks.map(det).filter(Boolean);
-if(g.length===2){if(g[0]==='thumbUp'&&g[1]==='thumbUp')spawn('fire');if(g[0]==='thumbDown'&&g[1]==='thumbDown')spawn('rain');if(g[0]==='peace'&&g[1]==='peace')spawn('confetti');if(g[0]==='rock'&&g[1]==='rock')spawn('laser');if(g.includes('heart'))spawn('hearts');if(g.includes('angry'))spawn('angry')}
-if(g.length===1){if(g[0]==='angry')spawn('angry');if(g[0]==='heart')spawn('hearts')}});
-new Camera(video,{onFrame:async()=>await hands.send({image:video}),width:1920,height:1080}).start();
-}catch(err){alert('Izinkan kamera + buka via https / localhost')}
-// double tap buat tes reaksi tanpa gesture
-document.body.addEventListener('dblclick',()=>spawn(['rain','hearts','laser','fire','confetti'][Math.floor(Math.random()*5)]));
-};
-</script>
+
+    <!-- WRAPPER UTAMA -->
+    <div id="wrap">
+
+        <!-- Video kamera -->
+        <video id="cam" autoplay muted playsinline></video>
+
+        <!-- Lapisan efek -->
+        <div id="wash"></div>
+        <div id="cloud"></div>
+        <canvas id="fx"></canvas>
+
+        <!-- Logo TAMA atas tengah -->
+        <div id="logo">
+            <img src="icon.jpg" alt="TAMA">
+            <b>TAMA</b>
+        </div>
+
+        <!-- Bar atas -->
+        <div id="top">
+            <button class="topbtn" id="flashBtn" title="Flash">⚡</button>
+            <div id="topMid">
+                <span id="liveTxt">● LIVE</span>
+                &nbsp;
+                <b id="aspectTxt">3:4</b>
+            </div>
+            <button class="topbtn" id="eisBtn" title="EIS / Stabilizer">◎</button>
+        </div>
+
+        <!-- Zoom -->
+        <div id="zoom">
+            <button data-z="0.6">0,6x</button>
+            <button data-z="1" class="on">1x</button>
+            <button data-z="2">2x</button>
+            <button data-z="3">3x</button>
+            <button data-z="5">5x</button>
+        </div>
+
+        <!-- Filter / Photographic Styles -->
+        <div id="styles">
+            <button class="style on" data-f="std">Standar</button>
+            <button class="style" data-f="vivid">Vivid</button>
+            <button class="style" data-f="warm">Hangat</button>
+            <button class="style" data-f="dram">Dramatis</button>
+            <button class="style" data-f="cool">Dramatis Dingin</button>
+            <button class="style" data-f="warm2">Dramatis Hangat</button>
+        </div>
+
+        <!-- Bawah -->
+        <div id="bottom">
+            <div id="modes">
+                <span data-m="video">VIDEO</span>
+                <span data-m="photo" class="on">PHOTO</span>
+                <span data-m="portrait">PORTRAIT</span>
+            </div>
+            <div id="controls">
+                <div id="thumb">
+                    <img id="thumbImg" src="icon.jpg" alt="Thumbnail">
+                </div>
+                <button id="shutter" title="Ambil Foto"></button>
+                <div style="display:flex; gap:10px;">
+                    <button id="flip" title="Ganti Kamera">⇄</button>
+                    <button id="more" title="Tools">•••</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel Tools -->
+        <div id="panel">
+            <div id="panelGrid">
+                <button class="pitem" data-p="flash"><small>⚡</small>FLASH</button>
+                <button class="pitem on" data-p="eis"><small>◎</small>EIS</button>
+                <button class="pitem" data-p="aspect"><small>◧</small>ASPECT</button>
+                <button class="pitem" data-p="quality"><small>4K</small>QUALITY</button>
+                <button class="pitem" data-p="exp"><small>±</small>EXPOSURE</button>
+                <button class="pitem" data-p="grid"><small>⊞</small>GRID</button>
+                <button class="pitem" data-p="timer"><small>⏱</small>TIMER</button>
+                <button class="pitem" data-p="level"><small>—</small>LEVEL</button>
+                <button class="pitem on" data-p="glass"><small>◐</small>GLASS</button>
+            </div>
+            <div id="panelFoot">
+                <span>TOOLS</span>
+                <span class="on" id="openCinema">CINEMATIC</span>
+                <span>ABOUT</span>
+            </div>
+        </div>
+
+        <!-- Panel Cinematic -->
+        <div id="cinema">
+            <label>
+                <span>EXPOSURE</span>
+                <span id="expVal">-0.0 EV</span>
+            </label>
+            <input type="range" id="exp" min="-2" max="2" step="0.1" value="0">
+
+            <label>
+                <span>DEPTH</span>
+                <span id="depthVal">f/2.8</span>
+            </label>
+            <input type="range" id="depth" min="1" max="10" step="0.1" value="2.8">
+
+            <label>
+                <span>AI SMOOTH</span>
+                <span>ON</span>
+            </label>
+            <input type="range" id="smooth" min="0" max="100" value="85">
+        </div>
+
+    </div>
+
+    <!-- Layar Start -->
+    <div id="start">
+        <img src="icon.jpg" alt="TAMA Cam">
+        <h1>TAMA</h1>
+        <p>TAMA Cam • by Tama-ID<br>Ungu Kehitaman + Biru • Smooth 60fps</p>
+        <button id="startBtn">TAP UNTUK MULAI</button>
+        <p style="font-size:11px; opacity:0.4;">Izinkan akses kamera saat diminta</p>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast"></div>
+
+    <!-- Library MediaPipe Hands buat deteksi gesture -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+
+    <script>
+        // ============================================================
+        // AMBIL SEMUA ELEMEN DARI HTML
+        // ============================================================
+        const video = document.getElementById('cam');
+        const canvas = document.getElementById('fx');
+        const ctx = canvas.getContext('2d');
+        const wash = document.getElementById('wash');
+        const cloud = document.getElementById('cloud');
+        const toast = document.getElementById('toast');
+
+        // ============================================================
+        // VARIABLE GLOBAL
+        // ============================================================
+        let W = 0;
+        let H = 0;
+        let P = []; // array partikel efek
+        let lastEffectTime = 0;
+        let curZoom = 1;
+        let targetZoom = 1;
+        let curExp = 0;
+        let mode = 'photo';
+        let flashOn = false;
+        let liveOn = true;
+
+        // ============================================================
+        // RESIZE CANVAS SESUAI LAYAR
+        // ============================================================
+        function resizeCanvas() {
+            W = canvas.width = window.innerWidth;
+            H = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // ============================================================
+        // FUNGSI TOAST - NOTIF KECIL DI BAWAH
+        // ============================================================
+        function showToast(text) {
+            toast.textContent = text;
+            toast.style.display = 'block';
+            setTimeout(function() {
+                toast.style.display = 'none';
+            }, 1600);
+        }
+
+        // ============================================================
+        // DAFTAR FILTER - PERSIS VIDEO DIA
+        // ============================================================
+        const FILTERS = {
+            std:   'brightness(1.12) contrast(1.05) saturate(1.12)',
+            vivid: 'brightness(1.15) contrast(1.18) saturate(1.45)',
+            warm:  'brightness(1.14) contrast(1.06) saturate(1.20) sepia(0.22)',
+            dram:  'brightness(0.98) contrast(1.32) saturate(1.05)',
+            cool:  'brightness(1.05) contrast(1.28) saturate(1.10) hue-rotate(185deg) sepia(0.12)',
+            warm2: 'brightness(1.08) contrast(1.25) saturate(1.35) sepia(0.38)'
+        };
+
+        function applyFilter() {
+            const activeFilter = document.querySelector('.style.on').dataset.f;
+            const baseFilter = FILTERS[activeFilter];
+            const extraBrightness = 1.12 + (curExp * 0.12);
+            video.style.filter = baseFilter + ' brightness(' + extraBrightness + ')';
+        }
+
+        // Klik filter
+        document.querySelectorAll('.style').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.style').forEach(function(x) {
+                    x.classList.remove('on');
+                });
+                btn.classList.add('on');
+                applyFilter();
+                showToast(btn.textContent);
+            });
+        });
+
+        // ============================================================
+        // ZOOM SMOOTH - PAKE LERP BIAR GAK LONCAT
+        // Rumus: curZoom += (targetZoom - curZoom) * 0.12
+        // Makin kecil angkanya, makin halus, makin smooth
+        // ============================================================
+        document.querySelectorAll('#zoom button').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('#zoom button').forEach(function(x) {
+                    x.classList.remove('on');
+                });
+                btn.classList.add('on');
+                targetZoom = parseFloat(btn.dataset.z);
+            });
+        });
+
+        function zoomLoop() {
+            curZoom += (targetZoom - curZoom) * 0.12;
+            video.style.transform = 'scaleX(-1) scale(' + curZoom + ')';
+            requestAnimationFrame(zoomLoop);
+        }
+        zoomLoop();
+
+        // ============================================================
+        // MODE - VIDEO / PHOTO / PORTRAIT
+        // ============================================================
+        document.querySelectorAll('#modes span').forEach(function(span) {
+            span.addEventListener('click', function() {
+                document.querySelectorAll('#modes span').forEach(function(x) {
+                    x.classList.remove('on');
+                });
+                span.classList.add('on');
+                mode = span.dataset.m;
+                showToast(mode.toUpperCase());
+            });
+        });
+
+        // ============================================================
+        // TOMBOL ATAS - FLASH & LIVE
+        // ============================================================
+        document.getElementById('flashBtn').addEventListener('click', function(e) {
+            flashOn = !flashOn;
+            e.target.classList.toggle('on', flashOn);
+            if (flashOn) {
+                showToast('FLASH ON');
+            } else {
+                showToast('FLASH AUTO');
+            }
+        });
+
+        document.getElementById('eisBtn').addEventListener('click', function() {
+            liveOn = !liveOn;
+            const liveTxt = document.getElementById('liveTxt');
+            if (liveOn) {
+                liveTxt.textContent = '● LIVE';
+                showToast('LIVE ON');
+            } else {
+                liveTxt.textContent = '○ LIVE OFF';
+                showToast('LIVE OFF');
+            }
+        });
+
+        // ============================================================
+        // PANEL TOOLS & CINEMATIC
+        // ============================================================
+        const panel = document.getElementById('panel');
+        const cinema = document.getElementById('cinema');
+
+        document.getElementById('more').addEventListener('click', function() {
+            panel.classList.toggle('show');
+            cinema.classList.remove('show');
+        });
+
+        document.getElementById('openCinema').addEventListener('click', function() {
+            panel.classList.remove('show');
+            cinema.classList.toggle('show');
+            showToast('CINEMATIC MODE');
+        });
+
+        document.querySelectorAll('.pitem').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                btn.classList.toggle('on');
+                showToast(btn.textContent.trim());
+            });
+        });
+
+        // Slider Exposure di Cinematic
+        document.getElementById('exp').addEventListener('input', function(e) {
+            curExp = parseFloat(e.target.value);
+            document.getElementById('expVal').textContent = curExp.toFixed(1) + ' EV';
+            applyFilter();
+        });
+
+        // Slider Depth di Cinematic
+        document.getElementById('depth').addEventListener('input', function(e) {
+            const depthValue = parseFloat(e.target.value);
+            document.getElementById('depthVal').textContent = 'f/' + depthValue.toFixed(1);
+        });
+
+        // ============================================================
+        // SHUTTER - AMBIL FOTO
+        // ============================================================
+        document.getElementById('shutter').addEventListener('click', function() {
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = video.videoWidth || 1080;
+            tempCanvas.height = video.videoHeight || 1920;
+            const tempCtx = tempCanvas.getContext('2d');
+            tempCtx.drawImage(video, 0, 0, tempCanvas.width, tempCanvas.height);
+            const dataUrl = tempCanvas.toDataURL('image/jpeg', 0.7);
+            document.getElementById('thumbImg').src = dataUrl;
+
+            if (mode === 'photo') {
+                showToast('Live Photo saved: MVIMG_' + Date.now() + '.jpg');
+            } else {
+                showToast('Foto tersimpan');
+            }
+
+            if (navigator.vibrate) {
+                navigator.vibrate(10);
+            }
+        });
+
+        // ============================================================
+        // TOMBOL FLIP - GANTI KAMERA
+        // ============================================================
+        document.getElementById('flip').addEventListener('click', function() {
+            showToast('Ganti Kamera');
+        });
+
+        // ============================================================
+        // FUNGSI SPAWN EFEK - REAKSI GESTURE
+        // Daftar:
+        // - rain = 2 jempol bawah = hujan + awan
+        // - hearts = love 2 tangan = hati ungu
+        // - laser = rock 2 tangan = laser ungu biru
+        // - fire = 2 jempol atas = kembang api
+        // - confetti = 2 peace = confetti
+        // - angry = jari tengah = emoji marah
+        // ============================================================
+        function spawn(effectName) {
+            const now = Date.now();
+            if (now - lastEffectTime < 1100) {
+                return;
+            }
+            lastEffectTime = now;
+
+            // EFEK HUJAN
+            if (effectName === 'rain') {
+                cloud.style.opacity = 1;
+                setTimeout(function() {
+                    cloud.style.opacity = 0;
+                }, 2800);
+                for (let i = 0; i < 260; i++) {
+                    P.push({
+                        k: 'rain',
+                        x: Math.random() * W,
+                        y: -Math.random() * H,
+                        vy: 18 + Math.random() * 10
+                    });
+                }
+            }
+
+            // EFEK HATI UNGU
+            if (effectName === 'hearts') {
+                for (let i = 0; i < 18; i++) {
+                    P.push({
+                        k: 'heart',
+                        x: W / 2 + (Math.random() - 0.5) * 200,
+                        y: H * 0.62,
+                        vx: (Math.random() - 0.5) * 2,
+                        vy: -4 - Math.random() * 3.5,
+                        s: 45 + Math.random() * 55,
+                        life: 1
+                    });
+                }
+            }
+
+            // EFEK LASER UNGU BIRU
+            if (effectName === 'laser') {
+                const cols = [
+                    'rgba(168,85,247,0.6)',
+                    'rgba(99,102,241,0.6)',
+                    'rgba(255,0,140,0.5)',
+                    'rgba(0,200,255,0.5)'
+                ];
+                let idx = 0;
+                const interval = setInterval(function() {
+                    wash.style.background = cols[idx % 4];
+                    wash.style.opacity = 1;
+                    idx++;
+                    if (idx > 7) {
+                        clearInterval(interval);
+                        wash.style.opacity = 0;
+                    }
+                }, 320);
+
+                for (let i = 0; i < 16; i++) {
+                    P.push({
+                        k: 'beam',
+                        y: H * 0.1 + Math.random() * H * 0.8,
+                        col: cols[i % 4],
+                        life: 1
+                    });
+                }
+            }
+
+            // EFEK KEMBANG API
+            if (effectName === 'fire') {
+                for (let b = 0; b < 4; b++) {
+                    const cx = W * (0.15 + Math.random() * 0.7);
+                    const cy = H * (0.08 + Math.random() * 0.2);
+                    for (let i = 0; i < 110; i++) {
+                        const angle = Math.PI * 2 * i / 110;
+                        P.push({
+                            k: 'fw',
+                            x: cx,
+                            y: cy,
+                            vx: Math.cos(angle) * (1 + Math.random() * 6),
+                            vy: Math.sin(angle) * (1 + Math.random() * 6),
+                            col: ['#FFD60A', '#a855f7', '#6366f1', '#ffffff'][i % 4],
+                            sz: 1 + Math.random() * 2.5,
+                            life: 1
+                        });
+                    }
+                }
+            }
+
+            // EFEK CONFETTI
+            if (effectName === 'confetti') {
+                const cs = ['#a855f7', '#6366f1', '#FF375F', '#FFD60A', '#34C759'];
+                for (let i = 0; i < 180; i++) {
+                    P.push({
+                        k: 'cf',
+                        x: W / 2,
+                        y: H * 0.35,
+                        vx: (Math.random() - 0.5) * 10,
+                        vy: -5 - Math.random() * 9,
+                        w: 5 + Math.random() * 6,
+                        h: 7 + Math.random() * 9,
+                        col: cs[i % cs.length],
+                        rot: Math.random() * 3,
+                        vr: (Math.random() - 0.5) * 0.3,
+                        life: 1
+                    });
+                }
+            }
+
+            // EFEK MARAH
+            if (effectName === 'angry') {
+                for (let i = 0; i < 50; i++) {
+                    P.push({
+                        k: 'em',
+                        x: W / 2 + (Math.random() - 0.5) * 220,
+                        y: H * 0.5,
+                        em: ['😡', '🤬', '😤', '👿', '💢', '🔥'][i % 6],
+                        vx: (Math.random() - 0.5) * 6,
+                        vy: -6 - Math.random() * 6,
+                        s: 34 + Math.random() * 30,
+                        life: 1
+                    });
+                }
+            }
+        }
+
+        // ============================================================
+        // GAMBAR HATI UNGU
+        // ============================================================
+        function drawHeart(x, y, s) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(s / 30, s / 30);
+            const g = ctx.createLinearGradient(0, -18, 0, 12);
+            g.addColorStop(0, '#e879f9');
+            g.addColorStop(1, '#7c3aed');
+            ctx.fillStyle = g;
+            ctx.shadowColor = 'rgba(168,85,247,0.6)';
+            ctx.shadowBlur = 15;
+            ctx.beginPath();
+            ctx.moveTo(0, 10);
+            ctx.bezierCurveTo(-20, -6, -10, -20, 0, -9);
+            ctx.bezierCurveTo(10, -20, 20, -6, 0, 10);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // ============================================================
+        // LOOP ANIMASI - JALAN 60 FPS PAKE requestAnimationFrame
+        // ============================================================
+        function loop() {
+            ctx.clearRect(0, 0, W, H);
+
+            // Buang partikel yang udah habis life-nya
+            P = P.filter(function(p) {
+                return p.life === undefined || p.life > 0;
+            });
+
+            for (let p of P) {
+
+                // Gambar hujan
+                if (p.k === 'rain') {
+                    p.y += p.vy;
+                    ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.moveTo(p.x, p.y);
+                    ctx.lineTo(p.x - 1, p.y + 24);
+                    ctx.stroke();
+                    if (p.y > H) {
+                        p.life = 0;
+                    }
+                }
+
+                // Gambar hati
+                if (p.k === 'heart') {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.05;
+                    p.life -= 0.005;
+                    ctx.globalAlpha = Math.max(p.life, 0);
+                    drawHeart(p.x, p.y, p.s);
+                    ctx.globalAlpha = 1;
+                }
+
+                // Gambar laser beam
+                if (p.k === 'beam') {
+                    p.life -= 0.008;
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(p.life, 0);
+                    ctx.strokeStyle = p.col;
+                    ctx.lineWidth = 6;
+                    ctx.shadowBlur = 30;
+                    ctx.shadowColor = p.col;
+                    ctx.beginPath();
+                    ctx.moveTo(-20, p.y);
+                    ctx.lineTo(W + 20, p.y - 100);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // Gambar kembang api
+                if (p.k === 'fw') {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vx *= 0.985;
+                    p.vy *= 0.985;
+                    p.life -= 0.007;
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(p.life, 0);
+                    ctx.fillStyle = p.col;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.sz, 0, 7);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                // Gambar confetti
+                if (p.k === 'cf') {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.16;
+                    p.rot += p.vr;
+                    p.life -= 0.005;
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(p.life, 0);
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot);
+                    ctx.fillStyle = p.col;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                }
+
+                // Gambar emoji marah
+                if (p.k === 'em') {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.12;
+                    p.life -= 0.008;
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(p.life, 0);
+                    ctx.font = p.s + 'px sans-serif';
+                    ctx.fillText(p.em, p.x, p.y);
+                    ctx.restore();
+                }
+            }
+
+            requestAnimationFrame(loop);
+        }
+        loop();
+
+        // ============================================================
+        // DETEKSI GESTURE TANGAN - PAKE MEDIAPIPE HANDS
+        // ============================================================
+        function detectGesture(lm) {
+            const thumbUp = lm[4].y < lm[3].y;
+            const thumbDown = lm[4].y > lm[3].y;
+            const indexUp = lm[8].y < lm[6].y;
+            const middleUp = lm[12].y < lm[10].y;
+            const ringUp = lm[16].y < lm[14].y;
+            const pinkyUp = lm[20].y < lm[18].y;
+
+            // Jari tengah doang = marah
+            if (middleUp && !indexUp && !ringUp && !pinkyUp) {
+                return 'angry';
+            }
+            // Jempol doang = thumbUp
+            if (thumbUp && !indexUp && !middleUp && !ringUp && !pinkyUp) {
+                return 'thumbUp';
+            }
+            // Jempol bawah doang = thumbDown
+            if (thumbDown && !indexUp && !middleUp && !ringUp && !pinkyUp) {
+                return 'thumbDown';
+            }
+            // Telunjuk + tengah = peace
+            if (indexUp && middleUp && !ringUp && !pinkyUp) {
+                return 'peace';
+            }
+            // Telunjuk + kelingking = rock
+            if (indexUp && pinkyUp && !middleUp && !ringUp) {
+                return 'rock';
+            }
+            // Jempol + telunjuk = heart / love
+            if (thumbUp && indexUp && !middleUp && !ringUp && !pinkyUp) {
+                return 'heart';
+            }
+            return null;
+        }
+
+        // ============================================================
+        // TOMBOL START - MINTA IZIN KAMERA + JALANKAN HANDS
+        // ============================================================
+        document.getElementById('startBtn').addEventListener('click', async function() {
+            document.getElementById('start').remove();
+
+            try {
+                // Minta kamera depan, resolusi tinggi, 60fps biar smooth
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        facingMode: 'user',
+                        width: { ideal: 1920 },
+                        height: { ideal: 1080 },
+                        frameRate: { ideal: 60 }
+                    },
+                    audio: false
+                });
+                video.srcObject = stream;
+
+                // Setup MediaPipe Hands
+                const hands = new Hands({
+                    locateFile: function(f) {
+                        return 'https://cdn.jsdelivr.net/npm/@mediapipe/hands/' + f;
+                    }
+                });
+
+                hands.setOptions({
+                    maxNumHands: 2,
+                    minDetectionConfidence: 0.6,
+                    minTrackingConfidence: 0.5
+                });
+
+                hands.onResults(function(results) {
+                    if (!results.multiHandLandmarks) {
+                        return;
+                    }
+
+                    const gestures = results.multiHandLandmarks
+                        .map(detectGesture)
+                        .filter(Boolean);
+
+                    // Kalau 2 tangan
+                    if (gestures.length === 2) {
+                        if (gestures[0] === 'thumbUp' && gestures[1] === 'thumbUp') {
+                            spawn('fire');
+                        }
+                        if (gestures[0] === 'thumbDown' && gestures[1] === 'thumbDown') {
+                            spawn('rain');
+                        }
+                        if (gestures[0] === 'peace' && gestures[1] === 'peace') {
+                            spawn('confetti');
+                        }
+                        if (gestures[0] === 'rock' && gestures[1] === 'rock') {
+                            spawn('laser');
+                        }
+                        if (gestures.includes('heart')) {
+                            spawn('hearts');
+                        }
+                        if (gestures.includes('angry')) {
+                            spawn('angry');
+                        }
+                    }
+
+                    // Kalau 1 tangan
+                    if (gestures.length === 1) {
+                        if (gestures[0] === 'angry') {
+                            spawn('angry');
+                        }
+                        if (gestures[0] === 'heart') {
+                            spawn('hearts');
+                        }
+                    }
+                });
+
+                // Jalankan kamera MediaPipe
+                const camera = new Camera(video, {
+                    onFrame: async function() {
+                        await hands.send({ image: video });
+                    },
+                    width: 1920,
+                    height: 1080
+                });
+                camera.start();
+
+            } catch (err) {
+                alert('Izinkan kamera dulu bung + buka via https / localhost. Error: ' + err.message);
+            }
+        });
+
+        // Double tap buat ngetes efek tanpa gesture
+        document.body.addEventListener('dblclick', function() {
+            const allEffects = ['rain', 'hearts', 'laser', 'fire', 'confetti'];
+            const randomEffect = allEffects[Math.floor(Math.random() * allEffects.length)];
+            spawn(randomEffect);
+        });
+    </script>
+
 </body>
 </html>
