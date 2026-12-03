@@ -3,26 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>SmoothCam - by Tama-ID</title>
+    <title>SmoothCam by Tama-ID</title>
 
     <!-- ============================================================
-         ICON APK - INI NGAMBIL DARI FILE icon.jpg YANG DI UPLOAD
-         DI GITHUB. JANGAN DIUBAH NAMANYA, HARUS PERSIS icon.jpg
+         ICON APK - NGAMBIL DARI FILE icon.jpg
          ============================================================ -->
     <link rel="icon" type="image/jpeg" href="icon.jpg">
     <link rel="apple-touch-icon" href="icon.jpg">
     <link rel="shortcut icon" href="icon.jpg">
 
-    <!-- Biar kalau di Add to Home Screen, tampilannya kayak APK -->
+    <!-- Biar bisa di Add to Home Screen kayak APK -->
     <meta name="theme-color" content="#08000f">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="TAMA Cam">
+    <meta name="apple-mobile-web-app-title" content="SmoothCam">
+    <meta name="description" content="SmoothCam by Tama-ID - Kamera Smooth Ungu Kehitaman + Biru">
 
-    <!-- Manifest PWA - biar bisa di-install -->
-    <link rel="manifest" href='data:application/manifest+json,[STRIPPED] Cam","short_name":"TAMA","description":"TAMA Cam by Tama-ID - Kamera Smooth Ungu Kehitaman + Biru","start_url":".","scope":".","display":"standalone","orientation":"portrait","background_color":"#08000f","theme_color":"#08000f","icons":[{"src":"icon.jpg","sizes":"512x512","type":"image/jpeg","purpose":"any maskable"}]}'>
+    <!-- MANIFEST - FILE TERPISAH, JANGAN PAKE DATA: LAGI -->
+    <link rel="manifest" href="manifest.json">
 
-    <!-- Font Inter biar kayak iPhone -->
+    <!-- Font Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
@@ -48,7 +48,7 @@
         }
 
         /* ============================================================
-           WRAPPER UTAMA - SEMUA KAMERA DI DALAM SINI
+           WRAPPER UTAMA
            ============================================================ */
         #wrap {
             position: fixed;
@@ -57,7 +57,6 @@
             background-color: #000000;
         }
 
-        /* Video kamera asli */
         #cam {
             position: absolute;
             inset: 0;
@@ -68,7 +67,6 @@
             transition: filter 0.6s ease;
         }
 
-        /* Canvas buat efek reaksi (hati, hujan, laser, dll) */
         #fx {
             position: absolute;
             inset: 0;
@@ -78,7 +76,6 @@
             z-index: 5;
         }
 
-        /* Lapisan warna buat efek laser */
         #wash {
             position: absolute;
             inset: 0;
@@ -87,7 +84,6 @@
             z-index: 6;
         }
 
-        /* Awan buat efek hujan */
         #cloud {
             position: absolute;
             top: -10px;
@@ -106,7 +102,7 @@
         }
 
         /* ============================================================
-           LOGO TAMA DI ATAS TENGAH - PAKE icon.jpg
+           LOGO SmoothCam DI ATAS TENGAH - PAKE icon.jpg
            ============================================================ */
         #logo {
             position: absolute;
@@ -134,12 +130,13 @@
         }
 
         #logo b {
-            font-size: 12px;
-            letter-spacing: 0.18em;
+            font-size: 11px;
+            letter-spacing: 0.12em;
             background: linear-gradient(90deg, #a855f7, #6366f1);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
+            white-space: nowrap;
         }
 
         /* ============================================================
@@ -229,8 +226,7 @@
         }
 
         /* ============================================================
-           FILTER / PHOTOGRAPHIC STYLES - PERSIS VIDEO DIA
-           Standar, Vivid, Hangat, Dramatis, Dramatis Dingin, Dramatis Hangat
+           FILTER / PHOTOGRAPHIC STYLES
            ============================================================ */
         #styles {
             position: absolute;
@@ -357,9 +353,7 @@
         }
 
         /* ============================================================
-           PANEL TOOLS - YANG MUNCUL PAS PENCET •••
-           Persis video dia: FLASH, EIS, ASPECT, QUALITY, EXPOSURE,
-           GRID, TIMER, LEVEL, GLASS, TOOLS, CINEMATIC, ABOUT
+           PANEL TOOLS
            ============================================================ */
         #panel {
             position: absolute;
@@ -501,8 +495,8 @@
         }
 
         #start h1 {
-            font-size: 28px;
-            letter-spacing: 0.22em;
+            font-size: 26px;
+            letter-spacing: 0.12em;
             background: linear-gradient(90deg, #a855f7, #6366f1);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
@@ -527,7 +521,6 @@
             cursor: pointer;
         }
 
-        /* Toast kecil buat notif */
         #toast {
             position: fixed;
             bottom: 150px;
@@ -558,10 +551,10 @@
         <div id="cloud"></div>
         <canvas id="fx"></canvas>
 
-        <!-- Logo TAMA atas tengah -->
+        <!-- Logo SmoothCam atas tengah -->
         <div id="logo">
-            <img src="icon.jpg" alt="TAMA">
-            <b>TAMA</b>
+            <img src="icon.jpg" alt="SmoothCam">
+            <b>SmoothCam</b>
         </div>
 
         <!-- Bar atas -->
@@ -658,9 +651,9 @@
 
     <!-- Layar Start -->
     <div id="start">
-        <img src="icon.jpg" alt="TAMA Cam">
-        <h1>TAMA</h1>
-        <p>TAMA Cam • by Tama-ID<br>Ungu Kehitaman + Biru • Smooth 60fps</p>
+        <img src="icon.jpg" alt="SmoothCam">
+        <h1>SmoothCam</h1>
+        <p>SmoothCam by Tama-ID<br>Ungu Kehitaman + Biru • Smooth 60fps</p>
         <button id="startBtn">TAP UNTUK MULAI</button>
         <p style="font-size:11px; opacity:0.4;">Izinkan akses kamera saat diminta</p>
     </div>
@@ -688,7 +681,7 @@
         // ============================================================
         let W = 0;
         let H = 0;
-        let P = []; // array partikel efek
+        let P = [];
         let lastEffectTime = 0;
         let curZoom = 1;
         let targetZoom = 1;
@@ -708,7 +701,7 @@
         resizeCanvas();
 
         // ============================================================
-        // FUNGSI TOAST - NOTIF KECIL DI BAWAH
+        // FUNGSI TOAST
         // ============================================================
         function showToast(text) {
             toast.textContent = text;
@@ -719,7 +712,7 @@
         }
 
         // ============================================================
-        // DAFTAR FILTER - PERSIS VIDEO DIA
+        // DAFTAR FILTER
         // ============================================================
         const FILTERS = {
             std:   'brightness(1.12) contrast(1.05) saturate(1.12)',
@@ -750,9 +743,7 @@
         });
 
         // ============================================================
-        // ZOOM SMOOTH - PAKE LERP BIAR GAK LONCAT
-        // Rumus: curZoom += (targetZoom - curZoom) * 0.12
-        // Makin kecil angkanya, makin halus, makin smooth
+        // ZOOM SMOOTH - PAKE LERP
         // ============================================================
         document.querySelectorAll('#zoom button').forEach(function(btn) {
             btn.addEventListener('click', function() {
@@ -834,14 +825,14 @@
             });
         });
 
-        // Slider Exposure di Cinematic
+        // Slider Exposure
         document.getElementById('exp').addEventListener('input', function(e) {
             curExp = parseFloat(e.target.value);
             document.getElementById('expVal').textContent = curExp.toFixed(1) + ' EV';
             applyFilter();
         });
 
-        // Slider Depth di Cinematic
+        // Slider Depth
         document.getElementById('depth').addEventListener('input', function(e) {
             const depthValue = parseFloat(e.target.value);
             document.getElementById('depthVal').textContent = 'f/' + depthValue.toFixed(1);
@@ -871,21 +862,14 @@
         });
 
         // ============================================================
-        // TOMBOL FLIP - GANTI KAMERA
+        // TOMBOL FLIP
         // ============================================================
         document.getElementById('flip').addEventListener('click', function() {
             showToast('Ganti Kamera');
         });
 
         // ============================================================
-        // FUNGSI SPAWN EFEK - REAKSI GESTURE
-        // Daftar:
-        // - rain = 2 jempol bawah = hujan + awan
-        // - hearts = love 2 tangan = hati ungu
-        // - laser = rock 2 tangan = laser ungu biru
-        // - fire = 2 jempol atas = kembang api
-        // - confetti = 2 peace = confetti
-        // - angry = jari tengah = emoji marah
+        // FUNGSI SPAWN EFEK
         // ============================================================
         function spawn(effectName) {
             const now = Date.now();
@@ -894,7 +878,6 @@
             }
             lastEffectTime = now;
 
-            // EFEK HUJAN
             if (effectName === 'rain') {
                 cloud.style.opacity = 1;
                 setTimeout(function() {
@@ -910,7 +893,6 @@
                 }
             }
 
-            // EFEK HATI UNGU
             if (effectName === 'hearts') {
                 for (let i = 0; i < 18; i++) {
                     P.push({
@@ -925,7 +907,6 @@
                 }
             }
 
-            // EFEK LASER UNGU BIRU
             if (effectName === 'laser') {
                 const cols = [
                     'rgba(168,85,247,0.6)',
@@ -954,7 +935,6 @@
                 }
             }
 
-            // EFEK KEMBANG API
             if (effectName === 'fire') {
                 for (let b = 0; b < 4; b++) {
                     const cx = W * (0.15 + Math.random() * 0.7);
@@ -975,7 +955,6 @@
                 }
             }
 
-            // EFEK CONFETTI
             if (effectName === 'confetti') {
                 const cs = ['#a855f7', '#6366f1', '#FF375F', '#FFD60A', '#34C759'];
                 for (let i = 0; i < 180; i++) {
@@ -995,7 +974,6 @@
                 }
             }
 
-            // EFEK MARAH
             if (effectName === 'angry') {
                 for (let i = 0; i < 50; i++) {
                     P.push({
@@ -1034,19 +1012,17 @@
         }
 
         // ============================================================
-        // LOOP ANIMASI - JALAN 60 FPS PAKE requestAnimationFrame
+        // LOOP ANIMASI 60 FPS
         // ============================================================
         function loop() {
             ctx.clearRect(0, 0, W, H);
 
-            // Buang partikel yang udah habis life-nya
             P = P.filter(function(p) {
                 return p.life === undefined || p.life > 0;
             });
 
             for (let p of P) {
 
-                // Gambar hujan
                 if (p.k === 'rain') {
                     p.y += p.vy;
                     ctx.strokeStyle = 'rgba(255,255,255,0.9)';
@@ -1060,7 +1036,6 @@
                     }
                 }
 
-                // Gambar hati
                 if (p.k === 'heart') {
                     p.x += p.vx;
                     p.y += p.vy;
@@ -1071,7 +1046,6 @@
                     ctx.globalAlpha = 1;
                 }
 
-                // Gambar laser beam
                 if (p.k === 'beam') {
                     p.life -= 0.008;
                     ctx.save();
@@ -1087,7 +1061,6 @@
                     ctx.restore();
                 }
 
-                // Gambar kembang api
                 if (p.k === 'fw') {
                     p.x += p.vx;
                     p.y += p.vy;
@@ -1103,7 +1076,6 @@
                     ctx.restore();
                 }
 
-                // Gambar confetti
                 if (p.k === 'cf') {
                     p.x += p.vx;
                     p.y += p.vy;
@@ -1119,7 +1091,6 @@
                     ctx.restore();
                 }
 
-                // Gambar emoji marah
                 if (p.k === 'em') {
                     p.x += p.vx;
                     p.y += p.vy;
@@ -1138,7 +1109,7 @@
         loop();
 
         // ============================================================
-        // DETEKSI GESTURE TANGAN - PAKE MEDIAPIPE HANDS
+        // DETEKSI GESTURE TANGAN
         // ============================================================
         function detectGesture(lm) {
             const thumbUp = lm[4].y < lm[3].y;
@@ -1148,27 +1119,21 @@
             const ringUp = lm[16].y < lm[14].y;
             const pinkyUp = lm[20].y < lm[18].y;
 
-            // Jari tengah doang = marah
             if (middleUp && !indexUp && !ringUp && !pinkyUp) {
                 return 'angry';
             }
-            // Jempol doang = thumbUp
             if (thumbUp && !indexUp && !middleUp && !ringUp && !pinkyUp) {
                 return 'thumbUp';
             }
-            // Jempol bawah doang = thumbDown
             if (thumbDown && !indexUp && !middleUp && !ringUp && !pinkyUp) {
                 return 'thumbDown';
             }
-            // Telunjuk + tengah = peace
             if (indexUp && middleUp && !ringUp && !pinkyUp) {
                 return 'peace';
             }
-            // Telunjuk + kelingking = rock
             if (indexUp && pinkyUp && !middleUp && !ringUp) {
                 return 'rock';
             }
-            // Jempol + telunjuk = heart / love
             if (thumbUp && indexUp && !middleUp && !ringUp && !pinkyUp) {
                 return 'heart';
             }
@@ -1182,7 +1147,6 @@
             document.getElementById('start').remove();
 
             try {
-                // Minta kamera depan, resolusi tinggi, 60fps biar smooth
                 const stream = await navigator.mediaDevices.getUserMedia({
                     video: {
                         facingMode: 'user',
@@ -1194,7 +1158,6 @@
                 });
                 video.srcObject = stream;
 
-                // Setup MediaPipe Hands
                 const hands = new Hands({
                     locateFile: function(f) {
                         return 'https://cdn.jsdelivr.net/npm/@mediapipe/hands/' + f;
@@ -1216,7 +1179,6 @@
                         .map(detectGesture)
                         .filter(Boolean);
 
-                    // Kalau 2 tangan
                     if (gestures.length === 2) {
                         if (gestures[0] === 'thumbUp' && gestures[1] === 'thumbUp') {
                             spawn('fire');
@@ -1238,7 +1200,6 @@
                         }
                     }
 
-                    // Kalau 1 tangan
                     if (gestures.length === 1) {
                         if (gestures[0] === 'angry') {
                             spawn('angry');
@@ -1249,7 +1210,6 @@
                     }
                 });
 
-                // Jalankan kamera MediaPipe
                 const camera = new Camera(video, {
                     onFrame: async function() {
                         await hands.send({ image: video });
