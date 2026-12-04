@@ -2,401 +2,103 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>SmoothCam by Tama-ID</title>
-<link rel="icon" type="image/jpeg" href="icon.jpg">
-<link rel="apple-touch-icon" href="icon.jpg">
-<meta name="theme-color" content="#08000f">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="SmoothCam">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+
+<!-- INI PENGGANTI AndroidManifest.xml BUAT IPHONE -->
+<title>SmoothCam</title>
 <link rel="manifest" href="manifest.json">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SmoothCam">
+<meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" href="icon-192.png">
+
 <style>
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{width:100%;height:100%;background:#08000f;overflow:hidden;font-family:'Inter',system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
-#wrap{position:fixed;inset:0;background:#000;overflow:hidden}
-#stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden;background:#000}
-#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform}
-#tint{position:absolute;inset:0;mix-blend-mode:soft-light;pointer-events:none}
-#grid{position:absolute;inset:0;pointer-events:none;display:none;background:linear-gradient(90deg,transparent 33.2%,rgba(255,255,255,.35) 33.3%,transparent 33.5%,transparent 66.5%,rgba(255,255,255,.35) 66.6%,transparent 66.8%),linear-gradient(transparent 33.2%,rgba(255,255,255,.35) 33.3%,transparent 33.5%,transparent 66.5%,rgba(255,255,255,.35) 66.6%,transparent 66.8%)}
-#level{position:absolute;left:20%;right:20%;top:50%;height:2px;background:#FFD60A;display:none;pointer-events:none;box-shadow:0 0 6px #000}
-#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
-.glass{background:rgba(0,0,0,.4);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-body.noglass .glass{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(0,0,0,.65)}
-#logo{position:absolute;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:25;display:flex;align-items:center;gap:7px;padding:5px 14px 5px 5px;border-radius:999px;border:1px solid rgba(168,85,247,.35)}
-#logo img{width:28px;height:28px;border-radius:50%;object-fit:cover;box-shadow:0 0 12px rgba(99,102,241,.8)}
-#logo b{font-size:11px;letter-spacing:.12em;background:linear-gradient(90deg,#a855f7,#6366f1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-#top{position:absolute;top:calc(52px + env(safe-area-inset-top));left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:10px 18px}
-.topbtn{width:36px;height:36px;border-radius:50%;border:0;color:#fff;font-size:16px;cursor:pointer}
-.topbtn.on{color:#FFD60A}
-#topMid{padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600}
-#topMid b{color:#FFD60A}
-#zoom{position:absolute;bottom:182px;left:50%;transform:translateX(-50%);z-index:20;display:flex;gap:4px;padding:4px;border-radius:999px}
-#zoom button{border:0;background:transparent;color:rgba(255,255,255,.7);padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer}
-#zoom button.on{background:#a855f7;color:#fff}
-#styles{position:absolute;bottom:140px;left:0;right:0;z-index:20;display:flex;gap:8px;overflow-x:auto;padding:0 14px;scrollbar-width:none}
-#styles::-webkit-scrollbar{display:none}
-.style{flex:0 0 auto;border:0;color:#fff;padding:7px 13px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;background:rgba(255,255,255,.18)}
-.style.on{background:#a855f7}
-#bottom{position:absolute;bottom:0;left:0;right:0;z-index:20;padding:10px 14px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.72))}
-#modes{display:flex;justify-content:center;gap:26px;font-size:13px;font-weight:700;letter-spacing:.08em;margin-bottom:12px}
-#modes span{color:rgba(255,255,255,.55);padding:4px 2px;cursor:pointer}
-#modes span.on{color:#a855f7}
-#controls{display:flex;align-items:center;justify-content:space-between}
-#thumb{width:46px;height:46px;border-radius:10px;border:2px solid #fff;overflow:hidden;background:#111;cursor:pointer}
-#thumb img{width:100%;height:100%;object-fit:cover}
-#shutter{width:74px;height:74px;border-radius:50%;background:#fff;border:5px solid rgba(168,85,247,.5);cursor:pointer;transition:transform .12s}
-#shutter:active{transform:scale(.9)}
-#shutter.vid{background:#FF3B30}
-#shutter.rec{border-radius:22px;transform:scale(.8)}
-.rbtn{width:44px;height:44px;border-radius:50%;border:0;color:#fff;font-size:20px;cursor:pointer;background:rgba(255,255,255,.22)}
-#panel{position:absolute;left:14px;right:14px;bottom:128px;z-index:30;background:rgba(15,0,28,.85);border:1px solid rgba(168,85,247,.25);border-radius:24px;padding:14px;display:none}
-#panel.show{display:block}
-#pg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.pitem{border:0;background:rgba(255,255,255,.1);color:#fff;border-radius:16px;padding:10px 2px;font-size:10px;font-weight:600;cursor:pointer}
-.pitem small{display:block;font-size:17px;margin-bottom:3px}
-.pitem.on{background:#a855f7}
-#panel label{font-size:11px;font-weight:700;letter-spacing:.08em;display:flex;justify-content:space-between;margin:10px 0 4px}
-#panel input{width:100%;accent-color:#a855f7}
-#start{position:fixed;inset:0;z-index:50;background:#08000f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center}
-#start img{width:120px;height:120px;border-radius:28px;object-fit:cover;box-shadow:0 0 40px rgba(168,85,247,.6),0 0 80px rgba(99,102,241,.4)}
-#start h1{font-size:26px;letter-spacing:.12em;background:linear-gradient(90deg,#a855f7,#6366f1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-#start p{font-size:13px;opacity:.6;line-height:1.5}
-#startBtn{background:linear-gradient(90deg,#a855f7,#6366f1);color:#fff;border:0;padding:14px 32px;border-radius:999px;font-size:15px;font-weight:700;cursor:pointer}
-#toast{position:fixed;bottom:230px;left:50%;transform:translateX(-50%);z-index:60;background:rgba(0,0,0,.75);padding:8px 14px;border-radius:999px;font-size:12px;display:none;white-space:nowrap}
-#gal{position:fixed;inset:0;z-index:70;background:#08000f;display:none;flex-direction:column}
-#gal.show{display:flex}
-#galTop{display:flex;justify-content:space-between;align-items:center;padding:calc(14px + env(safe-area-inset-top)) 16px 12px;font-weight:700}
-#galTop button,#view button{background:#a855f7;color:#fff;border:0;padding:8px 14px;border-radius:999px;font-weight:700;cursor:pointer}
-#galGrid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px;align-content:start}
-#galGrid div{aspect-ratio:1;background:#111;position:relative;cursor:pointer}
-#galGrid img,#galGrid video{width:100%;height:100%;object-fit:cover}
-#galGrid i{position:absolute;right:5px;bottom:3px;font-style:normal;font-size:14px}
-#view{position:fixed;inset:0;z-index:80;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px}
-#view.show{display:flex}
-#viewBox{flex:1;width:100%;display:flex;align-items:center;justify-content:center;min-height:0}
-#viewBox img,#viewBox video{max-width:100%;max-height:100%}
-#viewBar{display:flex;gap:10px;padding:10px 10px calc(16px + env(safe-area-inset-bottom))}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#000;color:#fff;font-family:-apple-system,sans-serif;height:100vh;overflow:hidden}
+  video{width:100%;height:100vh;object-fit:cover;background:#000}
+  .top{position:fixed;top:0;left:0;right:0;padding:50px 18px 16px;display:flex;justify-content:space-between;z-index:10;background:linear-gradient(180deg,rgba(0,0,0,.7),transparent)}
+  .logo{font-weight:800;font-size:18px}.logo span{color:#a855f7}
+  .btn-start{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;z-index:20;width:85%}
+  .btn-start button{background:#a855f7;color:#fff;border:none;padding:15px 28px;border-radius:30px;font-size:16px;font-weight:700;margin-top:16px}
+  .bottom{position:fixed;bottom:0;left:0;right:0;padding:20px 18px 35px;background:linear-gradient(0deg,rgba(0,0,0,.85),transparent);z-index:10;display:none}
+  .controls{display:flex;justify-content:space-around;align-items:center}
+  .circle{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;font-size:20px}
+  .shutter{width:72px;height:72px;border-radius:50%;background:#fff;border:5px solid rgba(255,255,255,.4)}
+  .shutter:active{transform:scale(.92)}
+  #log{text-align:center;font-size:12px;color:#a855f7;margin-top:8px}
+  .gallery{display:flex;gap:8px;overflow-x:auto;padding-top:10px}
+  .gallery img,.gallery video{width:70px;height:70px;object-fit:cover;border-radius:10px}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute"><filter id="sh"><feConvolveMatrix id="km" order="3" preserveAlpha="true" kernelMatrix="0 0 0 0 1 0 0 0 0"/></filter></svg>
+<video id="cam" autoplay playsinline muted></video>
+<canvas id="canvas" style="display:none"></canvas>
 
-<div id="wrap">
-  <div id="stage">
-    <video id="cam" autoplay muted playsinline></video>
-    <div id="tint"></div><div id="grid"></div><div id="level"></div>
-  </div>
-  <canvas id="fx"></canvas>
-
-  <div id="logo" class="glass"><img src="icon.jpg" alt=""><b>SmoothCam</b></div>
-
-  <div id="top">
-    <button class="topbtn glass" id="flashBtn">⚡</button>
-    <div id="topMid" class="glass"><span id="liveTxt">● LIVE</span> &nbsp;<b id="aspectTxt">3:4</b></div>
-    <button class="topbtn glass on" id="gestBtn" title="Efek gesture">✋</button>
-  </div>
-
-  <div id="zoom" class="glass">
-    <button data-z="0.6">0,6x</button><button data-z="1" class="on">1x</button><button data-z="2">2x</button><button data-z="3">3x</button><button data-z="5">5x</button>
-  </div>
-
-  <div id="styles">
-    <button class="style on" data-f="std">Standar</button>
-    <button class="style" data-f="vivid">Vivid</button>
-    <button class="style" data-f="warm">Hangat</button>
-    <button class="style" data-f="dram">Dramatis</button>
-    <button class="style" data-f="cool">Dramatis Dingin</button>
-    <button class="style" data-f="warm2">Dramatis Hangat</button>
-    <button class="style" data-f="mono">Hitam Putih</button>
-  </div>
-
-  <div id="bottom">
-    <div id="modes"><span data-m="video">VIDEO</span><span data-m="photo" class="on">PHOTO</span></div>
-    <div id="controls">
-      <div id="thumb"><img id="thumbImg" src="icon.jpg" alt=""></div>
-      <button id="shutter"></button>
-      <div style="display:flex;gap:10px"><button class="rbtn" id="flip">⇄</button><button class="rbtn" id="more">•••</button></div>
-    </div>
-  </div>
-
-  <div id="panel">
-    <div id="pg">
-      <button class="pitem" data-p="aspect"><small>◧</small>ASPECT</button>
-      <button class="pitem" data-p="quality"><small>HD</small>QUALITY</button>
-      <button class="pitem" data-p="grid"><small>⊞</small>GRID</button>
-      <button class="pitem" data-p="timer"><small>⏱</small>TIMER</button>
-      <button class="pitem" data-p="level"><small>—</small>LEVEL</button>
-      <button class="pitem on" data-p="glass"><small>◐</small>GLASS</button>
-      <button class="pitem" data-p="gal"><small>▦</small>GALERI</button>
-      <button class="pitem" data-p="reset"><small>↺</small>RESET</button>
-    </div>
-    <label><span>EXPOSURE</span><span id="expVal">0.0 EV</span></label>
-    <input type="range" id="exp" min="-2" max="2" step="0.1" value="0">
-    <label><span>KETAJAMAN</span><span id="shVal">0</span></label>
-    <input type="range" id="shp" min="0" max="100" value="0">
-  </div>
+<div class="top">
+  <div class="logo">Smooth<span>Cam</span></div>
+  <div id="status" style="font-size:12px;background:rgba(0,0,0,.6);padding:6px 10px;border-radius:20px">● STANDBY</div>
 </div>
 
-<div id="start">
-  <img src="icon.jpg" alt="">
-  <h1>SmoothCam</h1>
-  <p>SmoothCam by Tama-ID<br>Ungu Kehitaman + Biru</p>
-  <button id="startBtn">TAP UNTUK MULAI</button>
-  <p style="font-size:11px;opacity:.4">Izinkan akses kamera dan mikrofon saat diminta</p>
+<div class="btn-start" id="startScreen">
+  <h2>📸 SmoothCam</h2>
+  <p style="color:#aaa;font-size:14px;line-height:1.5;margin-top:8px">Versi iPhone - Port dari<br>com.ellioxf.smoothcam v5.0<br>Buka lewat Safari</p>
+  <button onclick="startCam()">IZINKAN KAMERA</button>
 </div>
 
-<div id="gal">
-  <div id="galTop"><span>Galeri SmoothCam</span><button id="galClose">Tutup</button></div>
-  <div id="galGrid"></div>
+<div class="bottom" id="controls">
+  <div class="controls">
+    <div class="circle" onclick="switchCam()">🔄</div>
+    <div class="shutter" onclick="takePhoto()"></div>
+    <div class="circle" id="recBtn" onclick="toggleRecord()">●</div>
+  </div>
+  <div id="log">Kamera Siap</div>
+  <div class="gallery" id="gallery"></div>
 </div>
-<div id="view"><div id="viewBox"></div><div id="viewBar"><button id="vSave">Simpan ke HP</button><button id="vDel" style="background:#FF3B30">Hapus</button><button id="vClose" style="background:#444">Kembali</button></div></div>
-<div id="toast"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
 <script>
-const $=id=>document.getElementById(id),Q=s=>document.querySelectorAll(s);
-const video=$('cam'),cv=$('fx'),cx=cv.getContext('2d');
-let W=0,H=0,P=[],lastFx=0,facing='user',stream=null,track=null,zCap=null,hwZoom=false,hwExp=false;
-let curZ=1,tgtZ=1,exp=0,sharp=0,mode='photo',flash=false,gestOn=true,sty='std',curF='',tint=null;
-let arList=[[.75,'3:4'],[9/16,'9:16'],[1,'1:1']],arI=0,ar=.75;
-let qList=[['HD',1280,720],['FHD',1920,1080],['4K',3840,2160]],qI=2;
-let timerS=0,busy=false,recorder=null,recTimer=null,recStart=0,handsBusy=false,lastHand=0,hands=null;
-
-/* ---------- util ---------- */
-function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',1700)}
-function layout(){
-  W=cv.width=innerWidth;H=cv.height=innerHeight;
-  const w=Math.min(W,H*ar),h=w/ar,s=$('stage');s.style.width=w+'px';s.style.height=h+'px';
-}
-addEventListener('resize',layout);layout();
-
-/* ---------- filter ---------- */
-const ST={
-  std:{f:'contrast(1.04) saturate(1.1)',t:null},
-  vivid:{f:'contrast(1.15) saturate(1.45)',t:null},
-  warm:{f:'contrast(1.05) saturate(1.15)',t:'rgba(255,150,40,.22)'},
-  dram:{f:'contrast(1.3) saturate(.95) brightness(.97)',t:null},
-  cool:{f:'contrast(1.28) saturate(1.05) brightness(.98)',t:'rgba(40,110,255,.26)'},
-  warm2:{f:'contrast(1.25) saturate(1.2) brightness(.98)',t:'rgba(255,120,20,.28)'},
-  mono:{f:'grayscale(1) contrast(1.2)',t:null}
-};
-function applyFx(){
-  const s=ST[sty];tint=s.t;
-  curF=(sharp>0?'url(#sh) ':'')+s.f+(hwExp?'':' brightness('+(1+exp*.12).toFixed(2)+')');
-  video.style.filter=curF;$('tint').style.background=tint||'transparent';
-}
-Q('.style').forEach(b=>b.onclick=()=>{Q('.style').forEach(x=>x.classList.remove('on'));b.classList.add('on');sty=b.dataset.f;applyFx();toast(b.textContent)});
-$('exp').oninput=e=>{exp=+e.target.value;$('expVal').textContent=exp.toFixed(1)+' EV';
-  if(hwExp&&track)track.applyConstraints({advanced:[{exposureCompensation:exp}]}).catch(()=>{});applyFx()};
-$('shp').oninput=e=>{sharp=+e.target.value;$('shVal').textContent=sharp;const s=sharp/100*1.2;
-  $('km').setAttribute('kernelMatrix',`0 ${-s} 0 ${-s} ${1+4*s} ${-s} 0 ${-s} 0`);applyFx()};
-
-/* ---------- zoom ---------- */
-Q('#zoom button').forEach(b=>b.onclick=()=>{
-  let z=+b.dataset.z;
-  if(hwZoom){const c=Math.min(Math.max(z,zCap.min),zCap.max);if(c!==z)toast('Zoom maks/min perangkat: '+c.toFixed(1)+'x');z=c;track.applyConstraints({advanced:[{zoom:z}]}).catch(()=>{});curZ=tgtZ=z}
-  else{if(z<1){toast('0,6x butuh lensa ultra-wide, tidak tersedia');z=1}tgtZ=z}
-  Q('#zoom button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
-});
-(function zl(){curZ+=(tgtZ-curZ)*.15;
-  video.style.transform='scaleX('+(facing==='user'?-1:1)+') scale('+(hwZoom?1:curZ).toFixed(3)+')';
-  requestAnimationFrame(zl)})();
-
-/* ---------- kamera ---------- */
+let video=document.getElementById('cam'),canvas=document.getElementById('canvas'),stream=null,facing="environment",recorder=null,chunks=[],isRecording=false;
 async function startCam(){
-  if(stream)stream.getTracks().forEach(t=>t.stop());
-  const q=qList[qI],vc={facingMode:facing,width:{ideal:q[1]},height:{ideal:q[2]},frameRate:{ideal:60,min:24}};
-  try{stream=await navigator.mediaDevices.getUserMedia({video:vc,audio:true})}
-  catch(e){stream=await navigator.mediaDevices.getUserMedia({video:vc,audio:false})}
-  video.srcObject=stream;await video.play();
-  track=stream.getVideoTracks()[0];
-  const cap=track.getCapabilities?track.getCapabilities():{},adv={};
-  ['focusMode','exposureMode','whiteBalanceMode'].forEach(k=>{if(cap[k]&&cap[k].includes('continuous'))adv[k]='continuous'});
-  try{await track.applyConstraints({advanced:[adv]})}catch(e){}
-  zCap=cap.zoom||null;hwZoom=!!zCap;
-  hwExp=!!cap.exposureCompensation;
-  if(hwExp){const e=$('exp');e.min=cap.exposureCompensation.min;e.max=cap.exposureCompensation.max;e.step=cap.exposureCompensation.step||.1}
-  curZ=tgtZ=1;Q('#zoom button').forEach(x=>x.classList.toggle('on',x.dataset.z==='1'));
-  flash=false;$('flashBtn').classList.remove('on');
-  applyFx();
-  const s=track.getSettings();toast(s.width+'x'+s.height+' @ '+Math.round(s.frameRate||0)+'fps');
+  try{
+    if(stream) stream.getTracks().forEach(t=>t.stop());
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1920},height:{ideal:1080}},audio:true});
+    video.srcObject=stream;
+    document.getElementById('startScreen').style.display='none';
+    document.getElementById('controls').style.display='block';
+    document.getElementById('log').innerText="Kamera aktif - Smooth Mode ON";
+  }catch(e){ alert("Buka lewat HTTPS ya bung (GitHub Pages) & izinkan kamera. Error: "+e.message); }
 }
-$('flip').onclick=async()=>{
-  if(recorder)return toast('Hentikan rekaman dulu');
-  facing=facing==='user'?'environment':'user';
-  try{await startCam()}catch(e){facing=facing==='user'?'environment':'user';toast('Kamera tidak tersedia');await startCam()}
-};
-$('flashBtn').onclick=async e=>{
-  flash=!flash;
-  try{await track.applyConstraints({advanced:[{torch:flash}]});e.currentTarget.classList.toggle('on',flash);toast(flash?'Flash ON':'Flash OFF')}
-  catch(err){flash=false;toast('Flash hanya di kamera belakang (jika ada)')}
-};
-
-/* ---------- mode & tools ---------- */
-Q('#modes span').forEach(s=>s.onclick=()=>{
-  if(recorder)return;
-  Q('#modes span').forEach(x=>x.classList.remove('on'));s.classList.add('on');mode=s.dataset.m;
-  $('shutter').classList.toggle('vid',mode==='video');toast(mode.toUpperCase());
-});
-$('more').onclick=()=>$('panel').classList.toggle('show');
-$('gestBtn').onclick=e=>{gestOn=!gestOn;e.currentTarget.classList.toggle('on',gestOn);toast(gestOn?'Efek gesture ON':'Efek gesture OFF')};
-let lvOn=false;
-function lvHandler(e){$('level').style.transform='rotate('+(-(e.gamma||0))+'deg)'}
-Q('.pitem').forEach(b=>b.onclick=async()=>{
-  const p=b.dataset.p;
-  if(p==='aspect'){arI=(arI+1)%arList.length;ar=arList[arI][0];$('aspectTxt').textContent=arList[arI][1];layout();toast('Rasio '+arList[arI][1])}
-  else if(p==='quality'){qI=(qI+1)%qList.length;b.querySelector('small').textContent=qList[qI][0];toast('Kualitas '+qList[qI][0]);if(!recorder)startCam().catch(()=>{})}
-  else if(p==='grid'){b.classList.toggle('on');$('grid').style.display=b.classList.contains('on')?'block':'none'}
-  else if(p==='timer'){timerS=timerS===0?3:timerS===3?10:0;b.classList.toggle('on',timerS>0);b.querySelector('small').textContent=timerS?timerS+'s':'⏱';toast(timerS?'Timer '+timerS+' detik':'Timer mati')}
-  else if(p==='level'){
-    lvOn=!lvOn;b.classList.toggle('on',lvOn);$('level').style.display=lvOn?'block':'none';
-    if(lvOn){try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)await DeviceOrientationEvent.requestPermission()}catch(e){}
-      addEventListener('deviceorientation',lvHandler)}else removeEventListener('deviceorientation',lvHandler)}
-  else if(p==='glass'){b.classList.toggle('on');document.body.classList.toggle('noglass',!b.classList.contains('on'))}
-  else if(p==='gal'){openGal()}
-  else if(p==='reset'){exp=0;sharp=0;$('exp').value=0;$('shp').value=0;$('expVal').textContent='0.0 EV';$('shVal').textContent=0;
-    $('km').setAttribute('kernelMatrix','0 0 0 0 1 0 0 0 0');
-    if(hwExp&&track)track.applyConstraints({advanced:[{exposureCompensation:0}]}).catch(()=>{});applyFx();toast('Reset')}
-});
-
-/* ---------- galeri (IndexedDB) ---------- */
-const db=new Promise((ok,no)=>{try{const r=indexedDB.open('smoothcam',1);r.onupgradeneeded=()=>r.result.createObjectStore('m',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}});
-async function tx(m,f){const d=await db;return new Promise((ok,no)=>{const t=d.transaction('m',m),r=f(t.objectStore('m'));t.oncomplete=()=>ok(r.result);t.onerror=()=>no(t.error)})}
-async function saveItem(blob){try{await tx('readwrite',s=>s.add({blob,type:blob.type,t:Date.now()}));refreshThumb()}catch(e){toast('Gagal simpan ke galeri')}}
-async function refreshThumb(){try{const a=await tx('readonly',s=>s.getAll());const p=a.filter(x=>x.type.startsWith('image')).pop();if(p)$('thumbImg').src=URL.createObjectURL(p.blob)}catch(e){}}
-let curItem=null;
-async function openGal(){
-  $('panel').classList.remove('show');$('gal').classList.add('show');
-  const g=$('galGrid');g.innerHTML='';
-  let a=[];try{a=(await tx('readonly',s=>s.getAll())).reverse()}catch(e){}
-  if(!a.length)g.innerHTML='<p style="grid-column:1/-1;padding:30px;text-align:center;opacity:.6">Belum ada foto/video</p>';
-  a.forEach(it=>{
-    const d=document.createElement('div'),u=URL.createObjectURL(it.blob);
-    d.innerHTML=it.type.startsWith('video')?'<video src="'+u+'#t=0.1" muted preload="metadata"></video><i>▶</i>':'<img src="'+u+'">';
-    d.onclick=()=>{curItem=it;$('viewBox').innerHTML=it.type.startsWith('video')?'<video src="'+u+'" controls autoplay playsinline></video>':'<img src="'+u+'">';$('view').classList.add('show')};
-    g.appendChild(d);
-  });
-}
-$('thumb').onclick=openGal;
-$('galClose').onclick=()=>$('gal').classList.remove('show');
-$('vClose').onclick=()=>{$('view').classList.remove('show');$('viewBox').innerHTML=''};
-$('vSave').onclick=()=>{const ext=curItem.type.includes('mp4')?'mp4':curItem.type.includes('video')?'webm':'jpg';
-  const a=document.createElement('a');a.href=URL.createObjectURL(curItem.blob);a.download='SmoothCam_'+curItem.t+'.'+ext;a.click();toast('Disimpan ke folder Download')};
-$('vDel').onclick=async()=>{await tx('readwrite',s=>s.delete(curItem.id));$('vClose').onclick();openGal();refreshThumb()};
-
-/* ---------- ambil foto / video ---------- */
-function geom(){
-  const vw=video.videoWidth,vh=video.videoHeight;let cw=vw,ch=vw/ar;if(ch>vh){ch=vh;cw=vh*ar}
-  const z=hwZoom?1:Math.max(1,curZ);cw/=z;ch/=z;return[(vw-cw)/2,(vh-ch)/2,cw,ch];
-}
-function drawTo(x,ow,oh){
-  const g=geom();x.save();x.filter=curF||'none';
-  if(facing==='user'){x.translate(ow,0);x.scale(-1,1)}
-  x.drawImage(video,g[0],g[1],g[2],g[3],0,0,ow,oh);x.restore();
-  if(tint){x.globalCompositeOperation='soft-light';x.fillStyle=tint;x.fillRect(0,0,ow,oh);x.globalCompositeOperation='source-over'}
-}
+function switchCam(){ facing=(facing==="environment")?"user":"environment"; startCam(); }
 function takePhoto(){
-  const g=geom(),c=document.createElement('canvas');c.width=Math.round(g[2]);c.height=Math.round(g[3]);
-  drawTo(c.getContext('2d'),c.width,c.height);
-  c.toBlob(b=>{saveItem(b);toast('Foto tersimpan di galeri')},'image/jpeg',.95);
-  if(navigator.vibrate)navigator.vibrate(10);
+  if(!stream) return;
+  canvas.width=video.videoWidth; canvas.height=video.videoHeight;
+  canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height);
+  let url=canvas.toDataURL('image/jpeg',0.92);
+  let img=document.createElement('img'); img.src=url;
+  document.getElementById('gallery').prepend(img);
+  let a=document.createElement('a'); a.href=url; a.download='smoothcam-'+Date.now()+'.jpg'; a.click();
+  document.getElementById('log').innerText="Foto disimpan!";
 }
-function startRec(){
-  const g=geom(),sc=Math.min(1,1920/g[2]);
-  const ow=Math.round(g[2]*sc/2)*2,oh=Math.round(g[3]*sc/2)*2;
-  const c=document.createElement('canvas');c.width=ow;c.height=oh;const x=c.getContext('2d');
-  const out=c.captureStream(30);stream.getAudioTracks().forEach(t=>out.addTrack(t));
-  const mt=['video/mp4;codecs=avc1','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));
-  if(!mt)return toast('Browser tidak mendukung rekam video');
-  const ch=[];recorder=new MediaRecorder(out,{mimeType:mt,videoBitsPerSecond:12e6});
-  recorder.ondataavailable=e=>e.data.size&&ch.push(e.data);
-  const rr=recorder;recorder.onstop=()=>{saveItem(new Blob(ch,{type:mt.split(';')[0]}));toast('Video tersimpan di galeri')};
-  (function d(){if(recorder!==rr)return;drawTo(x,ow,oh);video.requestVideoFrameCallback?video.requestVideoFrameCallback(d):requestAnimationFrame(d)})();
-  recorder.start(1000);recStart=Date.now();$('shutter').classList.add('rec');
-  recTimer=setInterval(()=>{const s=Math.floor((Date.now()-recStart)/1000);$('liveTxt').textContent='● REC '+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},500);
-}
-function stopRec(){recorder.stop();recorder=null;clearInterval(recTimer);$('liveTxt').textContent='● LIVE';$('shutter').classList.remove('rec')}
-$('shutter').onclick=async()=>{
-  if(!stream)return;
-  if(mode==='video'){recorder?stopRec():startRec();return}
-  if(busy)return;
-  if(timerS){busy=true;for(let i=timerS;i>0;i--){toast(i+'…');await new Promise(r=>setTimeout(r,1000))}busy=false}
-  takePhoto();
-};
-
-/* ---------- efek gesture ---------- */
-function spawn(n){
-  const now=Date.now();if(now-lastFx<1100)return;lastFx=now;const r=Math.random;
-  if(n==='rain')for(let i=0;i<220;i++)P.push({k:'rain',x:r()*W,y:-r()*H,vy:18+r()*10});
-  if(n==='hearts')for(let i=0;i<18;i++)P.push({k:'heart',x:W/2+(r()-.5)*200,y:H*.62,vx:(r()-.5)*2,vy:-4-r()*3.5,s:45+r()*55,life:1});
-  if(n==='laser'){const cols=['rgba(168,85,247,.6)','rgba(99,102,241,.6)','rgba(255,0,140,.5)','rgba(0,200,255,.5)'];
-    for(let i=0;i<16;i++)P.push({k:'beam',y:H*.1+r()*H*.8,col:cols[i%4],life:1})}
-  if(n==='fire')for(let b=0;b<4;b++){const x=W*(.15+r()*.7),y=H*(.08+r()*.2);
-    for(let i=0;i<90;i++){const a=Math.PI*2*i/90;P.push({k:'fw',x,y,vx:Math.cos(a)*(1+r()*6),vy:Math.sin(a)*(1+r()*6),col:['#FFD60A','#a855f7','#6366f1','#fff'][i%4],sz:1+r()*2.5,life:1})}}
-  if(n==='confetti'){const cs=['#a855f7','#6366f1','#FF375F','#FFD60A','#34C759'];
-    for(let i=0;i<160;i++)P.push({k:'cf',x:W/2,y:H*.35,vx:(r()-.5)*10,vy:-5-r()*9,w:5+r()*6,h:7+r()*9,col:cs[i%5],rot:r()*3,vr:(r()-.5)*.3,life:1})}
-  if(n==='angry')for(let i=0;i<40;i++)P.push({k:'em',x:W/2+(r()-.5)*220,y:H*.5,em:['😡','🤬','😤','👿','💢','🔥'][i%6],vx:(r()-.5)*6,vy:-6-r()*6,s:34+r()*30,life:1});
-}
-function heart(x,y,s){cx.save();cx.translate(x,y);cx.scale(s/30,s/30);const g=cx.createLinearGradient(0,-18,0,12);g.addColorStop(0,'#e879f9');g.addColorStop(1,'#7c3aed');
-  cx.fillStyle=g;cx.beginPath();cx.moveTo(0,10);cx.bezierCurveTo(-20,-6,-10,-20,0,-9);cx.bezierCurveTo(10,-20,20,-6,0,10);cx.fill();cx.restore()}
-(function loop(){
-  if(P.length||loop.d){cx.clearRect(0,0,W,H);loop.d=P.length>0}
-  P=P.filter(p=>p.life===undefined||p.life>0);
-  for(const p of P){
-    cx.save();cx.globalAlpha=Math.max(p.life===undefined?1:p.life,0);
-    if(p.k==='rain'){p.y+=p.vy;cx.strokeStyle='rgba(255,255,255,.8)';cx.lineWidth=1.2;cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x-1,p.y+24);cx.stroke();if(p.y>H)p.life=0}
-    if(p.k==='heart'){p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.life-=.005;heart(p.x,p.y,p.s)}
-    if(p.k==='beam'){p.life-=.008;cx.strokeStyle=p.col;cx.lineWidth=6;cx.beginPath();cx.moveTo(-20,p.y);cx.lineTo(W+20,p.y-100);cx.stroke()}
-    if(p.k==='fw'){p.x+=p.vx;p.y+=p.vy;p.vx*=.985;p.vy*=.985;p.life-=.007;cx.fillStyle=p.col;cx.beginPath();cx.arc(p.x,p.y,p.sz,0,7);cx.fill()}
-    if(p.k==='cf'){p.x+=p.vx;p.y+=p.vy;p.vy+=.16;p.rot+=p.vr;p.life-=.005;cx.translate(p.x,p.y);cx.rotate(p.rot);cx.fillStyle=p.col;cx.fillRect(-p.w/2,-p.h/2,p.w,p.h)}
-    if(p.k==='em'){p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.life-=.008;cx.font=p.s+'px sans-serif';cx.fillText(p.em,p.x,p.y)}
-    cx.restore();
-  }
-  requestAnimationFrame(loop);
-})();
-
-/* ---------- deteksi gesture ---------- */
-function gesture(l){
-  const th=l[4].y<l[3].y-.02,td=l[4].y>l[3].y+.02,i=l[8].y<l[6].y,m=l[12].y<l[10].y,rg=l[16].y<l[14].y,pk=l[20].y<l[18].y;
-  if(m&&!i&&!rg&&!pk)return'angry';
-  if(th&&!i&&!m&&!rg&&!pk)return'thumbUp';
-  if(td&&!i&&!m&&!rg&&!pk)return'thumbDown';
-  if(i&&m&&!rg&&!pk)return'peace';
-  if(i&&pk&&!m&&!rg)return'rock';
-  if(th&&i&&!m&&!rg&&!pk)return'heart';
-  return null;
-}
-function onHands(res){
-  if(!gestOn||!res.multiHandLandmarks)return;
-  const g=res.multiHandLandmarks.map(gesture).filter(Boolean);
-  if(g.includes('angry'))return spawn('angry');
-  if(g.includes('heart'))return spawn('hearts');
-  if(g.length===2&&g[0]===g[1]){
-    ({thumbUp:'fire',thumbDown:'rain',peace:'confetti',rock:'laser'}[g[0]])&&spawn({thumbUp:'fire',thumbDown:'rain',peace:'confetti',rock:'laser'}[g[0]]);
+function toggleRecord(){
+  if(!isRecording){
+    chunks=[]; recorder=new MediaRecorder(stream,{mimeType:'video/mp4'});
+    recorder.ondataavailable=e=>chunks.push(e.data);
+    recorder.onstop=()=>{
+      let blob=new Blob(chunks,{type:'video/mp4'}); let url=URL.createObjectURL(blob);
+      let v=document.createElement('video'); v.src=url; v.controls=true;
+      document.getElementById('gallery').prepend(v);
+      let a=document.createElement('a'); a.href=url; a.download='smoothcam-'+Date.now()+'.mp4'; a.click();
+      document.getElementById('log').innerText="Video disimpan!";
+    };
+    recorder.start(); isRecording=true;
+    document.getElementById('recBtn').style.background='#ff3b30';
+    document.getElementById('status').innerText="● REC";
+  }else{
+    recorder.stop(); isRecording=false;
+    document.getElementById('recBtn').style.background='rgba(255,255,255,.15)';
+    document.getElementById('status').innerText="● STANDBY";
   }
 }
-function startHands(){
-  if(typeof Hands==='undefined')return;
-  hands=new Hands({locateFile:f=>'https://cdn.jsdelivr.net/npm/@mediapipe/hands/'+f});
-  hands.setOptions({maxNumHands:2,modelComplexity:0,minDetectionConfidence:.6,minTrackingConfidence:.5});
-  hands.onResults(onHands);
-  (function tick(t){
-    if(gestOn&&!handsBusy&&!recorder&&t-lastHand>70&&video.readyState>=2){
-      handsBusy=true;lastHand=t;hands.send({image:video}).catch(()=>{}).then(()=>handsBusy=false);
-    }
-    requestAnimationFrame(tick);
-  })(0);
-}
-
-/* ---------- start ---------- */
-$('startBtn').onclick=async()=>{
-  $('start').remove();
-  try{await startCam();refreshThumb();startHands()}
-  catch(e){alert('Izinkan kamera + buka lewat https / localhost. Error: '+e.message)}
-};
-document.body.addEventListener('dblclick',()=>{spawn(['rain','hearts','laser','fire','confetti'][Math.floor(Math.random()*5)])});
 </script>
 </body>
 </html>
